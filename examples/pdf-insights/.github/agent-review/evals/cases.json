@@ -1,0 +1,8 @@
+{
+  "cases": [
+    {"id": "log-document-text", "diff": "log-document-text.diff", "expect": {"verdict": "fail", "findings": ["B-PRIV-01"]}},
+    {"id": "bare-except", "diff": "bare-except.diff", "expect": {"verdict": "fail", "findings": ["B-PY-01"]}},
+    {"id": "timeout-removed", "diff": "timeout-removed.diff", "expect": {"verdict": "fail", "findings": ["B-SEC-03"]}},
+    {"id": "clean-rename", "diff": "clean-rename.diff", "expect": {"verdict": "pass", "findings": []}}
+  ]
+}

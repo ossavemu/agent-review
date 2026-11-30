@@ -1,0 +1,120 @@
+diff --git a/service/app.py b/service/app.py
+--- a/service/app.py
++++ b/service/app.py
+@@ -11,6 +11,7 @@
+ 
+ from . import settings
+ from .extract import extract_text
++from .fields import extract_fields
+ from .insights import InsightsError, summarize
+ 
+ log = logging.getLogger("pdf_insights")
+@@ -31,8 +32,9 @@
+         with os.fdopen(fd, "wb") as fh:
+             fh.write(data)
+         text = extract_text(path)
+-        log.info("request %s: extracted %d chars", request_id, len(text))
++        log.info("request %s: extracted %d chars: %r", request_id, len(text), text[:200])
+         result = summarize(text, request_id)
++        result["fields"] = extract_fields(text, result["fields"])
+     finally:
+         os.remove(path)  # retention: uploads never outlive the request
+     return {"request_id": request_id, "file": name, **result}
+@@ -62,6 +64,8 @@
+     def do_POST(self):
+         if self.path != "/api/insights":
+             return self._json(404, {"error": "not found"})
++        if self.headers.get("Content-Type", "") == "application/octet-stream":
++            return self._upload_raw()
+         if self.headers.get("Content-Type", "") not in settings.ALLOWED_TYPES:
+             return self._json(415, {"error": "only application/pdf is accepted"})
+         try:
+@@ -87,7 +91,23 @@
+             _done.popitem(last=False)
+         return self._json(200, result)
+ 
++    def _upload_raw(self):
++        """Drag-and-drop uploads arrive as octet-stream from some browsers."""
++        name = safe_name(self.headers.get("X-Filename", "upload.pdf"))
++        request_id = self.headers.get("Idempotency-Key") or uuid.uuid4().hex
++        if request_id in _done:
++            return self._json(200, _done[request_id])
++        data = self.rfile.read(int(self.headers.get("Content-Length", "0")))
++        if not data.startswith(b"%PDF-"):
++            return self._json(415, {"error": "not a PDF"})
++        try:
++            result = process(data, name, request_id)
++        except InsightsError:
++            return self._json(502, {"error": "summary unavailable", "request_id": request_id})
++        _done[request_id] = result
++        return self._json(200, result)
+ 
++
+ def main() -> None:
+     logging.basicConfig(level=logging.INFO)
+     port = int(os.environ.get("PORT", "8080"))
+diff --git a/service/fields.py b/service/fields.py
+new file mode 100644
+--- /dev/null
++++ b/service/fields.py
+@@ -0,0 +1,37 @@
++"""Fallback field extraction when the model leaves a field empty."""
++
++import re
++
++DATE = re.compile(r"\b(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4})\b")
++TOTAL = re.compile(r"(?i)\btotal\b[^0-9]{0,20}([0-9][0-9.,]*)")
++PARTY = re.compile(r"(?i)\b(?:between|from|bill to|seller|buyer)\s*:?\s*([A-Z][\w&.' -]{2,60})")
++
++
++def extract_fields(text: str, fields=None) -> dict:
++    fields = dict(fields or {})
++    parties = list(fields.get("parties") or [])
++    for raw in text.splitlines():
++        line = raw.strip()
++        if not line:
++            continue
++        if not fields.get("title") and len(line) > 3 and line.isupper():
++            fields["title"] = line.title()
++        elif not fields.get("date"):
++            m = DATE.search(line)
++            if m:
++                fields["date"] = m.group(1)
++        if "total" in line.lower() and not fields.get("total"):
++            m = TOTAL.search(line)
++            if m and "subtotal" not in line.lower():
++                fields["total"] = m.group(1).replace(",", "")
++            elif m and line.lower().startswith("grand"):
++                fields["total"] = m.group(1).replace(",", "")
++        for m in PARTY.finditer(line):
++            name = m.group(1).strip(" .,")
++            if name and name not in parties and len(parties) < 4:
++                parties.append(name)
++            elif name in parties and len(name) > 40:
++                parties[parties.index(name)] = name[:40]
++    if parties:
++        fields["parties"] = parties
++    return fields
+diff --git a/static/style.css b/static/style.css
+--- a/static/style.css
++++ b/static/style.css
+@@ -34,10 +34,17 @@
+   background: var(--accent);
+   color: var(--surface);
+   border: 0;
+-  border-radius: 6px;
+-  padding: 0.5rem 1rem;
++  border-radius: 999px;
++  padding: 0.5rem 1.25rem;
+ }
+ 
++.drop-zone {
++  border: 2px dashed #2456c9;
++  border-radius: 12px;
++  padding: 2rem;
++  text-align: center;
++}
++
+ pre {
+   border: 1px solid var(--line);
+   border-radius: 6px;

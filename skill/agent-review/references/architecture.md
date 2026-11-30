@@ -1,6 +1,6 @@
 # Architecture contract
 
-> **Status:** the review engine is not published. This skill writes the rules, config, workflows, gate job and evals against the contract in architecture.md. To run them you need an engine that implements that contract, or start with the single-vendor variant in models.md.
+> **Reference implementation:** [`examples/engine/`](https://github.com/ossavemu/agent-review/tree/main/examples/engine) implements this contract in Python's standard library (Python-only complexity ratchet, one summary comment, OpenRouter or an offline fake provider). It is teaching quality: adapt it or replace it for production. [`examples/pdf-insights/`](https://github.com/ossavemu/agent-review/tree/main/examples/pdf-insights) is a full worked setup with a seeded PR and its committed review comment.
 
 The files the skill generates must fit this pipeline. The harness itself is a composite GitHub Action shared by every repository and pinned by commit SHA. Each repository keeps only its rules (`.github/agent-review/`).
 

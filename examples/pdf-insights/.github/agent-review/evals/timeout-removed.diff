@@ -1,0 +1,12 @@
+diff --git a/service/insights.py b/service/insights.py
+--- a/service/insights.py
++++ b/service/insights.py
+@@ -40,7 +40,7 @@
+     last = None
+     for _ in range(settings.LLM_RETRIES + 1):
+         try:
+-            with urllib.request.urlopen(req, timeout=settings.LLM_TIMEOUT_SECONDS) as resp:
++            with urllib.request.urlopen(req) as resp:
+                 payload = json.loads(resp.read().decode())
+             return _parse(payload["choices"][0]["message"]["content"])
+         except (urllib.error.URLError, TimeoutError) as exc:

@@ -1,0 +1,2 @@
+# Plain-data fixtures only, never code. Every excluded file is listed in the review comment.
+tests/fixtures/**

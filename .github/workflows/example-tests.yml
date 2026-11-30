@@ -1,0 +1,48 @@
+name: example-tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.8"
+
+      - name: Compile
+        run: python -m py_compile examples/engine/engine/*.py examples/engine/tests/*.py examples/pdf-insights/service/*.py examples/pdf-insights/tests/*.py
+
+      - name: Engine tests (offline, no key)
+        run: python -m unittest discover -s examples/engine/tests -t examples/engine -v
+
+      - name: pdf-insights tests
+        working-directory: examples/pdf-insights
+        run: python -m unittest discover -s tests -t .
+
+      - name: Fake end-to-end review matches the committed comment
+        working-directory: examples/engine
+        run: |
+          set +e
+          python -m engine review --fake \
+            --diff ../pdf-insights/sample-pr/pr.diff \
+            --base-dir ../pdf-insights --head-dir ../pdf-insights/sample-pr/head \
+            --config-dir ../pdf-insights/.github/agent-review \
+            --pr-body ../pdf-insights/sample-pr/pr-body.md \
+            --head-sha 9c1e4b7 --fixtures ../pdf-insights/sample-pr/fixtures > "$RUNNER_TEMP/comment.md"
+          code=$?
+          set -e
+          echo "exit code: $code (expected 1: blocking findings)"
+          test "$code" -eq 1
+          diff -u ../pdf-insights/sample-pr/expected-comment.md "$RUNNER_TEMP/comment.md"

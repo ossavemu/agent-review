@@ -1,0 +1,141 @@
+# EXAMPLE review workflow for pdf-insights. It lives under examples/, so GitHub
+# does not run it here; copy it to .github/workflows/ in the service repository.
+#
+# Trigger: the `agent-review` label, or an `@review` comment from a collaborator.
+# Hardening (architecture.md, "Workflow hardening"):
+# - pull_request_target runs this file from the base repository, never from the PR;
+# - the PR head and base are checked out read-only, as data; nothing in them is
+#   installed, built, imported or executed;
+# - rules come from the trusted checkout (base branch), so a PR cannot relax them;
+# - persist-credentials: false on every checkout; least-privilege permissions;
+# - the model key is exposed to exactly one step, which runs the pinned engine;
+# - every action and the engine are pinned by full commit SHA.
+name: agent-review
+
+on:
+  pull_request_target:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+concurrency:
+  group: agent-review-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: >-
+      (github.event_name == 'pull_request_target' && github.event.label.name == 'agent-review') ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+       contains(github.event.comment.body, '@review') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write          # post the review comment
+      pull-requests: write   # remove the trigger label
+      statuses: write        # set the agent-review commit status
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+    steps:
+      - name: Resolve the pull request
+        id: pr
+        run: |
+          gh api "repos/$REPO/pulls/$PR" --jq '"head=\(.head.sha)", "base=\(.base.sha)", "base_ref=\(.base.ref)"' >> "$GITHUB_OUTPUT"
+          gh api "repos/$REPO/pulls/$PR" --jq '.body // ""' > "$RUNNER_TEMP/pr-body.md"
+
+      - name: Rules from the base branch (trusted)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.pr.outputs.base_ref }}
+          path: trusted
+          persist-credentials: false
+          sparse-checkout: .github/agent-review
+
+      - name: Review engine (pinned)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ossavemu/agent-review
+          ref: ENGINE_COMMIT_SHA
+          path: engine-src
+          persist-credentials: false
+          sparse-checkout: examples/engine
+
+      - name: PR base, as data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.pr.outputs.base }}
+          path: base
+          persist-credentials: false
+
+      - name: PR head, as data (never executed)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.pr.outputs.head }}
+          path: head
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.8"
+
+      - name: Diff, previous review and delta
+        env:
+          HEAD_SHA: ${{ steps.pr.outputs.head }}
+        run: |
+          gh pr diff "$PR" -R "$REPO" > "$RUNNER_TEMP/pr.diff"
+          # Only trust state written by this workflow's own bot account.
+          last=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]") | select(.body | contains("agent-review-state")) | .id' | tail -n 1)
+          : > "$RUNNER_TEMP/prior.md"
+          : > "$RUNNER_TEMP/delta.diff"
+          if [ -n "$last" ]; then
+            gh api "repos/$REPO/issues/comments/$last" --jq .body > "$RUNNER_TEMP/prior.md"
+            prior_head=$(grep -o '"head":"[0-9a-f]*"' "$RUNNER_TEMP/prior.md" | head -n 1 | cut -d'"' -f4)
+            if [ -n "$prior_head" ] && [ "$prior_head" != "$HEAD_SHA" ]; then
+              gh api -H "Accept: application/vnd.github.diff" \
+                "repos/$REPO/compare/$prior_head...$HEAD_SHA" > "$RUNNER_TEMP/delta.diff" || cp "$RUNNER_TEMP/pr.diff" "$RUNNER_TEMP/delta.diff"
+            fi
+          fi
+
+      # The only step that sees the model key. It runs the pinned engine from
+      # engine-src and reads base/ and head/ as plain files.
+      - name: Review
+        id: review
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          HEAD_SHA: ${{ steps.pr.outputs.head }}
+        run: |
+          args=(review --diff "$RUNNER_TEMP/pr.diff"
+                --base-dir "$GITHUB_WORKSPACE/base" --head-dir "$GITHUB_WORKSPACE/head"
+                --config-dir "$GITHUB_WORKSPACE/trusted/.github/agent-review"
+                --pr-body "$RUNNER_TEMP/pr-body.md" --head-sha "$HEAD_SHA")
+          if [ -s "$RUNNER_TEMP/prior.md" ]; then
+            args+=(--prior-comment "$RUNNER_TEMP/prior.md" --delta "$RUNNER_TEMP/delta.diff")
+          fi
+          cd "$GITHUB_WORKSPACE/engine-src/examples/engine"
+          set +e
+          python -m engine "${args[@]}" > "$RUNNER_TEMP/comment.md"
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Post the comment and the commit status
+        if: always() && steps.pr.outcome == 'success'
+        env:
+          HEAD_SHA: ${{ steps.pr.outputs.head }}
+          CODE: ${{ steps.review.outputs.code }}
+        run: |
+          case "$CODE" in
+            0) state=success; desc="no open blocking findings" ;;
+            1) state=failure; desc="blocking findings, or too large to review" ;;
+            *) state=failure; desc="review incomplete" ;;
+          esac
+          if [ -s "$RUNNER_TEMP/comment.md" ]; then
+            gh api "repos/$REPO/issues/$PR/comments" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
+          fi
+          gh api "repos/$REPO/statuses/$HEAD_SHA" -f state="$state" -f context=agent-review -f description="$desc" > /dev/null
+          gh pr edit "$PR" -R "$REPO" --remove-label agent-review > /dev/null 2>&1 || true

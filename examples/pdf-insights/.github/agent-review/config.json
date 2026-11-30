@@ -1,0 +1,16 @@
+{
+  "triage": {
+    "green": { "lines": 3000, "files": 120, "hunks": 80, "dense_hunks": 40, "chunks": 16 },
+    "red":   { "lines": 6000, "files": 200, "hunks": 300, "dense_hunks": 80, "chunks": 24 }
+  },
+  "generated": ["**/*.min.css", "**/*.min.js"],
+  "layout": { "python": "packages", "lanes": [".github/**", "docs/**"] },
+  "ui": {
+    "always": ["static/**/*.css", "static/**/*.html"],
+    "exclude": [],
+    "conditional": [{ "globs": ["static/**/*.js"], "line_regex": "classList|\\.style\\." }]
+  },
+  "complexity": {
+    "python": { "enabled": true, "threshold": 15, "exclude": [], "advisory_only": ["tests/**"] }
+  }
+}

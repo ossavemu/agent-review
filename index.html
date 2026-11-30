@@ -164,7 +164,7 @@ models: Haiku 4.5 costs ten times more per token for a weaker result. Details in
 <p>Everything on this page is packaged as a skill that sets up the review in your own repository: it reads the tree,
 writes the criteria and config, wires the workflows and the gate, builds evals from your code, and verifies with a
 live trial before you merge anything.</p>
-<div class="callout"><p><strong>Status:</strong> the review engine is not published. This skill writes the rules, config, workflows, gate job and evals against the contract in <a href="https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/architecture.md">architecture.md</a>. To run them you need an engine that implements that contract, or start with the single-vendor variant in <a href="https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/models.md">models.md</a>.</p></div>
+<div class="callout"><p><strong>Engine:</strong> the skill writes the rules, config, workflows, gate job and evals against the contract in <a href="https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/architecture.md">architecture.md</a>. The repository ships a small reference engine that implements that contract and runs offline; it is teaching quality, so adapt it or replace it for production.</p></div>
 <pre class="term" data-lang="bash"><span class="c"># install</span>
 git clone https://github.com/ossavemu/agent-review
 cp -r agent-review/skill/agent-review ~/.claude/skills/
@@ -177,6 +177,14 @@ cp -r agent-review/skill/agent-review ~/.claude/skills/
 <li><a href="https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/criteria-template.md">criteria-template.md</a>: the format every rule follows.</li>
 <li><a href="https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/models.md">models.md</a>: recommended models and cheaper levers.</li>
 <li><a href="https://github.com/ossavemu/agent-review">Repository</a>: the skill and this site.</li>
+</ul>
+<h3>Examples</h3>
+<p>A reference engine and a worked setup, both runnable offline with no key: a fake provider replays recorded model
+answers, so the whole pipeline (triage, ratchet, screenshot rule, probes, gate, follow-ups) runs in CI for free.</p>
+<ul class="dash">
+<li><a href="https://github.com/ossavemu/agent-review/blob/main/examples/engine/README.md">engine/README.md</a>: agent-review-lite, a small engine in Python's standard library that implements the contract, and how it maps to each step.</li>
+<li><a href="https://github.com/ossavemu/agent-review/blob/main/examples/pdf-insights/.github/agent-review/criteria.md">pdf-insights criteria</a>: the rules for a small PDF-summary service, with its config, ignore list, language guide, evals and example workflows.</li>
+<li><a href="https://github.com/ossavemu/agent-review/blob/main/examples/pdf-insights/sample-pr/expected-comment.md">Sample PR review</a>: the comment the engine prints for a seeded PR: document text in a log, an unbounded body read, a function over the complexity threshold and a style change without screenshots.</li>
 </ul>
 </section>
 <section id="design" aria-labelledby="design-h"><h2 id="design-h">How it is built</h2>

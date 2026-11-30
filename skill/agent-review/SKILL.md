@@ -7,7 +7,7 @@ description: Set up a decision-based pre-merge AI code review for a repository. 
 
 Build a pre-merge review where models propose and code decides: deterministic checks first, investigator agents that write yes/no probes, an independent decision model that scores each probe, an adjudicator, and a code gate that sets a commit status the CI job reads.
 
-> **Status:** the review engine is not published. This skill writes the rules, config, workflows, gate job and evals against the contract in architecture.md. To run them you need an engine that implements that contract, or start with the single-vendor variant in models.md.
+> **Reference implementation:** `examples/engine/` in the skill's repository (https://github.com/ossavemu/agent-review) is a small engine that implements the contract in architecture.md (Python standard library, OpenRouter or an offline fake provider). It is teaching quality: adapt it or replace it for production. `examples/pdf-insights/` is a full worked setup: a small service with its criteria, config, evals, example workflows and a seeded PR whose review comment is committed.
 
 Read `references/architecture.md` before writing anything. It is the contract the files you generate must satisfy. `references/models.md` lists the recommended models and the cheaper levers; `references/criteria-template.md` is the format every criterion follows.
 
@@ -77,6 +77,8 @@ Self-check every `B-*`: find one place in the current code where it correctly do
 Build 8 to 15 labelled cases from the repository's real code: a few per language, one infrastructure or workflow case, and at least three clean cases that must pass. Every confirmed false positive later becomes a new case.
 
 ### 7. Verify before you call it done
+
+If the repository has no engine yet, use `examples/engine` from the skill's repository: `python -m engine triage --diff <pr.diff> --config-dir .github/agent-review` validates the config and runs the triage dry runs, and `python -m engine review --fake --fixtures <dir> ...` exercises the whole pipeline offline. `examples/pdf-insights` shows every file this skill writes for one service.
 
 - Config validation passes; workflow linter passes; offline harness tests pass.
 - Dry-run the triage on real PRs: one small (GREEN), one large (GRAY or RED), and show the split proposal.

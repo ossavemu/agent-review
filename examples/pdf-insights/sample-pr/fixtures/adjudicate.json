@@ -1,0 +1,42 @@
+{
+  "findings": [
+    {
+      "id": "B-PRIV-01",
+      "file": "service/app.py",
+      "line": 35,
+      "title": "The log line now includes the first 200 characters of the extracted document text",
+      "evidence": "log.info(\"request %s: extracted %d chars: %r\", request_id, len(text), text[:200])\n`text` comes from extract_text(path); text[:200] is formatted into the log record.",
+      "probes": [
+        "B-PRIV-01:service/app.py:35"
+      ]
+    },
+    {
+      "id": "B-SEC-02",
+      "file": "service/app.py",
+      "line": 100,
+      "title": "The octet-stream path reads the body with the client's Content-Length before any MAX_UPLOAD_BYTES check, and parses it without the type check",
+      "evidence": "data = self.rfile.read(int(self.headers.get(\"Content-Length\", \"0\")))\ndo_POST returns self._upload_raw() before `if length <= 0 or length > settings.MAX_UPLOAD_BYTES`; process() then parses the bytes (also B-PRIV-03).",
+      "probes": [
+        "B-SEC-02:service/app.py:100",
+        "B-PRIV-03:service/app.py:100"
+      ]
+    },
+    {
+      "id": "N-UI-01",
+      "file": "static/style.css",
+      "line": 42,
+      "title": "Raw #2456c9 duplicates --accent; use var(--accent)",
+      "evidence": "border: 2px dashed #2456c9;",
+      "probes": [
+        "N-UI-01:static/style.css:42"
+      ]
+    }
+  ],
+  "dismissals": [
+    {
+      "probe": "B-SEC-01:service/app.py:96",
+      "reason": "safe_name() strips directories and characters outside [A-Za-z0-9._-]; `name` is only echoed in the JSON response and the temp path comes from tempfile.mkstemp."
+    }
+  ],
+  "prior": []
+}

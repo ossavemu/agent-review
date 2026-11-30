@@ -276,7 +276,7 @@ The post covers addressing and deciding; agent-review adds one signal those tool
 
 Everything on this page is packaged as a skill that sets up the review in your own repository: it reads the tree, writes the criteria and config, wires the workflows and the gate, builds evals from your code, and verifies with a live trial before you merge anything.
 
-**Status:** the review engine is not published. This skill writes the rules, config, workflows, gate job and evals against the contract in [architecture.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/architecture.md). To run them you need an engine that implements that contract, or start with the single-vendor variant in [models.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/models.md).
+**Engine:** the skill writes the rules, config, workflows, gate job and evals against the contract in [architecture.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/architecture.md). The repository ships a small reference engine that implements that contract and runs offline; it is teaching quality, so adapt it or replace it for production.
 
 ```bash
 # install
@@ -296,6 +296,16 @@ set up an agent review for this repo, with compliance and complexity checks
 - [models.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/models.md): recommended models and cheaper levers.
 
 - [Repository](https://github.com/ossavemu/agent-review): the skill and this site.
+
+### Examples
+
+A reference engine and a worked setup, both runnable offline with no key: a fake provider replays recorded model answers, so the whole pipeline (triage, ratchet, screenshot rule, probes, gate, follow-ups) runs in CI for free.
+
+- [engine/README.md](https://github.com/ossavemu/agent-review/blob/main/examples/engine/README.md): agent-review-lite, a small engine in Python's standard library that implements the contract, and how it maps to each step.
+
+- [pdf-insights criteria](https://github.com/ossavemu/agent-review/blob/main/examples/pdf-insights/.github/agent-review/criteria.md): the rules for a small PDF-summary service, with its config, ignore list, language guide, evals and example workflows.
+
+- [Sample PR review](https://github.com/ossavemu/agent-review/blob/main/examples/pdf-insights/sample-pr/expected-comment.md): the comment the engine prints for a seeded PR: document text in a log, an unbounded body read, a function over the complexity threshold and a style change without screenshots.
 
 ## How it is built
 
@@ -590,7 +600,7 @@ El artículo cubre resolver y decidir; agent-review agrega una señal que esas h
 
 Todo lo de esta página viene empaquetado como un skill que monta la revisión en tu propio repositorio: lee el árbol, escribe los criterios y la configuración, conecta los workflows y el gate, arma evals con tu código y verifica con una prueba real antes de mergear nada.
 
-**Estado:** el motor de revisión no está publicado. Este skill escribe las reglas, la configuración, los workflows, el job del gate y los evals contra el contrato de [architecture.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/architecture.md). Para correrlos necesitas un motor que implemente ese contrato, o empezar con la variante de un solo proveedor de [models.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/models.md).
+**Motor:** el skill escribe las reglas, la configuración, los workflows, el job del gate y los evals contra el contrato de [architecture.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/architecture.md). El repositorio incluye un motor de referencia pequeño que implementa ese contrato y corre sin conexión; es material didáctico, así que adáptalo o reemplázalo para producción.
 
 ```bash
 # instalar
@@ -610,6 +620,16 @@ monta un agent review para este repo, con chequeos de cumplimiento y complejidad
 - [models.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/models.md): modelos recomendados y palancas más baratas.
 
 - [Repositorio](https://github.com/ossavemu/agent-review): el skill y este sitio.
+
+### Ejemplos
+
+Un motor de referencia y una configuración completa, ambos ejecutables sin conexión y sin llave: un proveedor falso reproduce respuestas de modelo grabadas, así que todo el pipeline (tamaño, ratchet, regla de capturas, sondas, gate, seguimientos) corre en CI sin costo.
+
+- [engine/README.md](https://github.com/ossavemu/agent-review/blob/main/examples/engine/README.md): agent-review-lite, un motor pequeño en la biblioteca estándar de Python que implementa el contrato, y cómo se corresponde con cada paso.
+
+- [Criterios de pdf-insights](https://github.com/ossavemu/agent-review/blob/main/examples/pdf-insights/.github/agent-review/criteria.md): las reglas de un servicio pequeño que resume PDF, con su configuración, lista de exclusión, guía de lenguajes, evals y workflows de ejemplo.
+
+- [Revisión del PR de ejemplo](https://github.com/ossavemu/agent-review/blob/main/examples/pdf-insights/sample-pr/expected-comment.md): el comentario que imprime el motor para un PR con fallas sembradas: texto del documento en un log, una lectura del cuerpo sin límite, una función sobre el umbral de complejidad y un cambio de estilo sin capturas.
 
 ## Cómo está hecho
 

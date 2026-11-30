@@ -1,0 +1,53 @@
+:root {
+  --ink: #1b1f24;
+  --muted: #5b6470;
+  --accent: #2456c9;
+  --surface: #ffffff;
+  --line: #d8dde3;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.lede {
+  color: var(--muted);
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+button {
+  background: var(--accent);
+  color: var(--surface);
+  border: 0;
+  border-radius: 999px;
+  padding: 0.5rem 1.25rem;
+}
+
+.drop-zone {
+  border: 2px dashed #2456c9;
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+}
+
+pre {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1rem;
+  overflow-x: auto;
+}

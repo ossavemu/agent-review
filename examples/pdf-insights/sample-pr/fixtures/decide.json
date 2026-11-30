@@ -1,0 +1,13 @@
+{
+  "default": 0.05,
+  "p": {
+    "B-PRIV-01:service/app.py:35": 0.97,
+    "B-SEC-02:service/app.py:100": 0.94,
+    "B-PRIV-03:service/app.py:100": 0.91,
+    "B-SEC-01:service/app.py:96": 0.88,
+    "B-PY-01:service/app.py:105": 0.04,
+    "B-BIZ-02:service/app.py:107": 0.21,
+    "N-UI-01:static/style.css:42": 0.93,
+    "B-PY-03:service/fields.py:10": 0.03
+  }
+}

@@ -38,9 +38,30 @@ The skill triggers on requests like that and follows its own workflow.
 | 6. Evals | 8 to 15 labelled cases from your real code; every confirmed false positive becomes a case |
 | 7. Verify | config validation, workflow lint, triage dry runs on real PRs, one live trial on a draft PR, closed unmerged |
 
-> **Status:** the review engine is not published. The skill writes the rules, config, workflows, gate job and evals against the contract in `architecture.md`. To run them you need an engine that implements that contract, or start with the single-vendor variant in `models.md`.
+> **Engine:** [`examples/engine`](examples/engine/) is a small reference implementation of the contract in `architecture.md`, runnable offline. It is teaching quality: adapt it or replace it for production.
 
 Files: [`SKILL.md`](skill/agent-review/SKILL.md) and its references: [`architecture.md`](skill/agent-review/references/architecture.md) (the pipeline contract), [`models.md`](skill/agent-review/references/models.md) and [`criteria-template.md`](skill/agent-review/references/criteria-template.md).
+
+## Examples
+
+| Path | What |
+|---|---|
+| [`examples/engine/`](examples/engine/) | **agent-review-lite**: triage, complexity ratchet (Python), screenshot rule, investigate, decide, adjudicate, gate, follow-ups and hidden state. Python standard library only; OpenRouter or an offline `FakeProvider`. 67 tests |
+| [`examples/pdf-insights/`](examples/pdf-insights/) | a small PDF-summary service with a complete review setup: [`criteria.md`](examples/pdf-insights/.github/agent-review/criteria.md), config, ignore list, language guide, eval cases, example review workflow and CI gate job |
+| [`examples/pdf-insights/sample-pr/`](examples/pdf-insights/sample-pr/) | a seeded PR (document text in a log line, an unbounded body read, a function with complexity 23, a style change without screenshots) and the review comment the engine prints: [`expected-comment.md`](examples/pdf-insights/sample-pr/expected-comment.md) |
+
+```sh
+cd examples/engine
+python3 -m unittest discover -s tests -t .
+python3 -m engine review --fake \
+  --diff ../pdf-insights/sample-pr/pr.diff \
+  --base-dir ../pdf-insights --head-dir ../pdf-insights/sample-pr/head \
+  --config-dir ../pdf-insights/.github/agent-review \
+  --pr-body ../pdf-insights/sample-pr/pr-body.md \
+  --head-sha 9c1e4b7 --fixtures ../pdf-insights/sample-pr/fixtures
+```
+
+The [`example-tests`](.github/workflows/example-tests.yml) workflow runs both on every push, with no key and no model calls.
 
 ## Criteria families
 

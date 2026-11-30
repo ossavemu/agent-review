@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pdf-insights</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <h1>pdf-insights</h1>
+  <p class="lede">Upload a PDF (up to 10 MB). You get a short summary and a few key fields. The file is deleted when the request ends.</p>
+  <form id="upload">
+    <input type="file" id="file" accept="application/pdf" required>
+    <button type="submit">Summarize</button>
+  </form>
+  <pre id="out" aria-live="polite"></pre>
+</main>
+<script>
+document.getElementById("upload").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const file = document.getElementById("file").files[0];
+  const out = document.getElementById("out");
+  out.textContent = "Working...";
+  const res = await fetch("/api/insights", {
+    method: "POST",
+    headers: { "Content-Type": "application/pdf", "X-Filename": file.name, "Idempotency-Key": crypto.randomUUID() },
+    body: file,
+  });
+  out.textContent = JSON.stringify(await res.json(), null, 2);
+});
+</script>
+</body>
+</html>

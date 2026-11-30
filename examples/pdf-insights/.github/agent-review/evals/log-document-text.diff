@@ -1,0 +1,12 @@
+diff --git a/service/app.py b/service/app.py
+--- a/service/app.py
++++ b/service/app.py
+@@ -31,7 +31,7 @@
+         with os.fdopen(fd, "wb") as fh:
+             fh.write(data)
+         text = extract_text(path)
+-        log.info("request %s: extracted %d chars", request_id, len(text))
++        log.debug("request %s: first page %s", request_id, text.split("\n")[0])
+         result = summarize(text, request_id)
+     finally:
+         os.remove(path)  # retention: uploads never outlive the request

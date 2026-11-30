@@ -15,6 +15,7 @@ BLOG_TITLE = "A practical guide to shipping with Claude Code"
 REPO = "https://github.com/ossavemu/agent-review"
 SKILL = REPO + "/blob/main/skill/agent-review/SKILL.md"
 REFS = REPO + "/blob/main/skill/agent-review/references/"
+EXAMPLES = REPO + "/blob/main/examples/"
 RAW = "https://raw.githubusercontent.com/ossavemu/agent-review/main/skill/agent-review/"
 
 # Order an LLM (or a hurried human) should read the page in: (section id, why).
@@ -76,14 +77,13 @@ PROBE_EXAMPLE = r"""<pre class="term" data-lang="json"><span class="c">// one pr
 { "violation": <span class="a">0.93</span> }</pre>"""
 
 SKILL_STATUS = {
-    "en": "<strong>Status:</strong> the review engine is not published. This skill writes the rules, config, workflows, "
-          "gate job and evals against the contract in <a href=\"{refs}architecture.md\">architecture.md</a>. To run them you "
-          "need an engine that implements that contract, or start with the single-vendor variant in "
-          "<a href=\"{refs}models.md\">models.md</a>.",
-    "es": "<strong>Estado:</strong> el motor de revisión no está publicado. Este skill escribe las reglas, la configuración, "
-          "los workflows, el job del gate y los evals contra el contrato de <a href=\"{refs}architecture.md\">architecture.md</a>. "
-          "Para correrlos necesitas un motor que implemente ese contrato, o empezar con la variante de un solo proveedor de "
-          "<a href=\"{refs}models.md\">models.md</a>.",
+    "en": "<strong>Engine:</strong> the skill writes the rules, config, workflows, gate job and evals against the contract in "
+          "<a href=\"{refs}architecture.md\">architecture.md</a>. The repository ships a small reference engine that implements "
+          "that contract and runs offline; it is teaching quality, so adapt it or replace it for production.",
+    "es": "<strong>Motor:</strong> el skill escribe las reglas, la configuración, los workflows, el job del gate y los evals "
+          "contra el contrato de <a href=\"{refs}architecture.md\">architecture.md</a>. El repositorio incluye un motor de "
+          "referencia pequeño que implementa ese contrato y corre sin conexión; es material didáctico, así que adáptalo o "
+          "reemplázalo para producción.",
 }
 
 
@@ -235,6 +235,14 @@ cp -r agent-review/skill/agent-review ~/.claude/skills/
 <li><a href="{REFS}criteria-template.md">criteria-template.md</a>: the format every rule follows.</li>
 <li><a href="{REFS}models.md">models.md</a>: recommended models and cheaper levers.</li>
 <li><a href="{REPO}">Repository</a>: the skill and this site.</li>
+</ul>
+<h3>Examples</h3>
+<p>A reference engine and a worked setup, both runnable offline with no key: a fake provider replays recorded model
+answers, so the whole pipeline (triage, ratchet, screenshot rule, probes, gate, follow-ups) runs in CI for free.</p>
+<ul class="dash">
+<li><a href="{EXAMPLES}engine/README.md">engine/README.md</a>: agent-review-lite, a small engine in Python's standard library that implements the contract, and how it maps to each step.</li>
+<li><a href="{EXAMPLES}pdf-insights/.github/agent-review/criteria.md">pdf-insights criteria</a>: the rules for a small PDF-summary service, with its config, ignore list, language guide, evals and example workflows.</li>
+<li><a href="{EXAMPLES}pdf-insights/sample-pr/expected-comment.md">Sample PR review</a>: the comment the engine prints for a seeded PR: document text in a log, an unbounded body read, a function over the complexity threshold and a style change without screenshots.</li>
 </ul>
 """),
         ("design", "How it is built", """
@@ -432,6 +440,15 @@ cp -r agent-review/skill/agent-review ~/.claude/skills/
 <li><a href="{REFS}criteria-template.md">criteria-template.md</a>: el formato de cada regla.</li>
 <li><a href="{REFS}models.md">models.md</a>: modelos recomendados y palancas más baratas.</li>
 <li><a href="{REPO}">Repositorio</a>: el skill y este sitio.</li>
+</ul>
+<h3>Ejemplos</h3>
+<p>Un motor de referencia y una configuración completa, ambos ejecutables sin conexión y sin llave: un proveedor falso
+reproduce respuestas de modelo grabadas, así que todo el pipeline (tamaño, ratchet, regla de capturas, sondas, gate,
+seguimientos) corre en CI sin costo.</p>
+<ul class="dash">
+<li><a href="{EXAMPLES}engine/README.md">engine/README.md</a>: agent-review-lite, un motor pequeño en la biblioteca estándar de Python que implementa el contrato, y cómo se corresponde con cada paso.</li>
+<li><a href="{EXAMPLES}pdf-insights/.github/agent-review/criteria.md">Criterios de pdf-insights</a>: las reglas de un servicio pequeño que resume PDF, con su configuración, lista de exclusión, guía de lenguajes, evals y workflows de ejemplo.</li>
+<li><a href="{EXAMPLES}pdf-insights/sample-pr/expected-comment.md">Revisión del PR de ejemplo</a>: el comentario que imprime el motor para un PR con fallas sembradas: texto del documento en un log, una lectura del cuerpo sin límite, una función sobre el umbral de complejidad y un cambio de estilo sin capturas.</li>
 </ul>
 """),
         ("diseno", "Cómo está hecho", """

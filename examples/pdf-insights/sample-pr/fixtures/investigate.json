@@ -1,0 +1,86 @@
+{
+  "chunks": [
+    [
+      {
+        "criterion": "B-PRIV-01",
+        "file": "service/app.py",
+        "line": 35,
+        "excerpt": "+        log.info(\"request %s: extracted %d chars: %r\", request_id, len(text), text[:200])",
+        "context": "`text` is the full text extracted from the uploaded PDF by extract_text(path) two lines above; the log call now formats text[:200] with %r.",
+        "question": "Does this line write document text to a log?",
+        "true_if": "any part of `text` (a slice included) is passed to the logger",
+        "false_if": "only the request id and counts reach the logger"
+      },
+      {
+        "criterion": "B-SEC-02",
+        "file": "service/app.py",
+        "line": 100,
+        "excerpt": "+        data = self.rfile.read(int(self.headers.get(\"Content-Length\", \"0\")))",
+        "context": "_upload_raw is reached from do_POST before the Content-Length check against settings.MAX_UPLOAD_BYTES; the length comes straight from the client header.",
+        "question": "Can this read of the request body run without the MAX_UPLOAD_BYTES check?",
+        "true_if": "the read happens on a path that skips the 0 < length <= MAX_UPLOAD_BYTES check",
+        "false_if": "the length was validated against MAX_UPLOAD_BYTES before this line"
+      },
+      {
+        "criterion": "B-PRIV-03",
+        "file": "service/app.py",
+        "line": 100,
+        "excerpt": "+        data = self.rfile.read(int(self.headers.get(\"Content-Length\", \"0\")))",
+        "context": "do_POST dispatches application/octet-stream to _upload_raw before the ALLOWED_TYPES and size checks; _upload_raw then calls process(), which parses the bytes.",
+        "question": "Is the document parsed on a path where the size and type limits were not checked first?",
+        "true_if": "process() or extract_text() can run without the ALLOWED_TYPES and MAX_UPLOAD_BYTES checks",
+        "false_if": "both checks run before any parsing on this path"
+      },
+      {
+        "criterion": "B-SEC-01",
+        "file": "service/app.py",
+        "line": 96,
+        "excerpt": "+        name = safe_name(self.headers.get(\"X-Filename\", \"upload.pdf\"))",
+        "context": "The X-Filename header is passed through safe_name(); `name` is then passed to process(), which only echoes it in the JSON result. The temp path comes from tempfile.mkstemp.",
+        "question": "Is a client-supplied file name used to build a filesystem path?",
+        "true_if": "`name` reaches os.path.join, open, Path or a shell command",
+        "false_if": "`name` is only returned in the response"
+      },
+      {
+        "criterion": "B-PY-01",
+        "file": "service/app.py",
+        "line": 105,
+        "excerpt": "+        except InsightsError:",
+        "context": "The handler catches InsightsError, a specific exception class defined in service/insights.py.",
+        "question": "Is this a bare except or an except BaseException that swallows errors?",
+        "true_if": "the clause is `except:` or `except BaseException:` without re-raise",
+        "false_if": "the clause names a specific exception class"
+      },
+      {
+        "criterion": "B-BIZ-02",
+        "file": "service/app.py",
+        "line": 107,
+        "excerpt": "+        _done[request_id] = result",
+        "context": "_upload_raw checks `request_id in _done` before process() and stores the result under the same request_id.",
+        "question": "Can a retry with the same Idempotency-Key be processed twice on this path?",
+        "true_if": "the path calls process() without checking _done for the same key",
+        "false_if": "the path checks _done first and stores under the same key"
+      },
+      {
+        "criterion": "N-UI-01",
+        "file": "static/style.css",
+        "line": 42,
+        "excerpt": "+  border: 2px dashed #2456c9;",
+        "context": "`:root` already defines --accent: #2456c9.",
+        "question": "Does this line use a raw color equal to an existing custom property?",
+        "true_if": "the hex value equals a :root custom property",
+        "false_if": "the color comes from var(...) or has no matching property"
+      },
+      {
+        "criterion": "B-PY-03",
+        "file": "service/fields.py",
+        "line": 10,
+        "excerpt": "+def extract_fields(text: str, fields=None) -> dict:",
+        "context": "The default is None and the body starts with `fields = dict(fields or {})`.",
+        "question": "Does this function use a mutable default argument?",
+        "true_if": "a parameter defaults to a list, dict, set or other mutable object",
+        "false_if": "mutable state is created inside the body from a None default"
+      }
+    ]
+  ]
+}

@@ -244,7 +244,7 @@ def llms_txt():
 
 > {html.unescape(en['desc'])}
 
-A static, bilingual (English/Spanish) explainer of a pre-merge AI code review harness: how pull requests are triaged by size, which checks are deterministic, how investigator agents write yes/no probes that an independent decision model scores, how an adjudicator and a code gate turn them into a verdict, and how follow-ups and disputes work. It complements the post-PR process in [{C.BLOG_TITLE}]({C.BLOG}). The review engine itself is not published; the skill writes a repository's rules, config and workflows against a documented contract. Independent personal project, not affiliated with Anthropic.
+A static, bilingual (English/Spanish) explainer of a pre-merge AI code review harness: how pull requests are triaged by size, which checks are deterministic, how investigator agents write yes/no probes that an independent decision model scores, how an adjudicator and a code gate turn them into a verdict, and how follow-ups and disputes work. It complements the post-PR process in [{C.BLOG_TITLE}]({C.BLOG}). The skill writes a repository's rules, config and workflows against a documented contract; the repository also ships a small reference engine (examples/engine) and a worked example setup (examples/pdf-insights). Independent personal project, not affiliated with Anthropic.
 
 ## Reading route
 

@@ -1,0 +1,79 @@
+# EXAMPLE CI for pdf-insights, showing where the agent-review gate job goes.
+# It lives under examples/, so GitHub does not run it here.
+# The gate is appended after the existing jobs and before the aggregate `ok` job.
+name: ci
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.8"
+      - run: python -m py_compile service/*.py
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.8"
+      - run: python -m unittest discover -s tests -t .
+
+  # Reads the agent-review commit status on the exact head. It never runs the
+  # review itself. Skips with a warning only while the base branch has no
+  # review workflow yet (bootstrap).
+  agent-review-gate:
+    needs: [compile, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      statuses: read
+    steps:
+      - name: Read the agent-review status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          if ! gh api "repos/$REPO/contents/.github/workflows/agent-review.yml?ref=$BASE_REF" > /dev/null 2>&1; then
+            echo "::warning::the base branch has no agent-review workflow yet (bootstrap); gate skipped"
+            exit 0
+          fi
+          state=$(gh api "repos/$REPO/commits/$HEAD_SHA/status" \
+            --jq '[.statuses[] | select(.context == "agent-review")][0].state // "missing"')
+          echo "agent-review on $HEAD_SHA: $state"
+          if [ "$state" != "success" ]; then
+            echo "::error::agent-review is '$state' on this head; add the agent-review label or comment @review"
+            exit 1
+          fi
+
+  ok:
+    needs: [compile, test, agent-review-gate]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All required jobs passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for r in $RESULTS; do
+            [ "$r" = "success" ] || { echo "::error::a required job ended as $r"; exit 1; }
+          done

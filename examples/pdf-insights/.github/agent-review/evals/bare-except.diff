@@ -1,0 +1,14 @@
+diff --git a/service/insights.py b/service/insights.py
+--- a/service/insights.py
++++ b/service/insights.py
+@@ -52,6 +52,9 @@
+ 
+ def _parse(content: str) -> dict:
+-    data = json.loads(content)
++    try:
++        data = json.loads(content)
++    except:
++        data = {}
+     fields = data.get("fields") if isinstance(data.get("fields"), dict) else {}
+     return {"summary": str(data.get("summary", ""))[:2000],
+             "fields": {k: fields.get(k) for k in FIELDS}}
