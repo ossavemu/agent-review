@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<link rel="canonical" href="https://ossavemu.github.io/agent-review/#flows"><title>triage</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css"></head>
+<body><div id="flow-panel" class="panel"><h3>Size triage, before any model</h3>
+<p class="lead">The diff is measured first: lines, files, hunks, and the densest chunk a model would read.</p>
+<pre class="term">GREEN  all metrics under the green limits       <span class="c">-> review</span>
+GRAY   in between                               <span class="c">-> ask the decision model: mechanical? mixed concerns?</span>
+RED    any metric over its red limit            <span class="c">-> refuse, post a split proposal</span></pre>
+<p>The split proposal is built from the real diff: cohesive commits first, then conventional-commit concerns,
+then packages in import order for Go and workspaces or features for TypeScript. Tests stay with their code;
+generated files and data go apart. An admin can force a large review for one exact commit.</p></div></body></html>

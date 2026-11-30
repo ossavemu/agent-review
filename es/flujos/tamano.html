@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<link rel="canonical" href="https://ossavemu.github.io/agent-review/es/#flows"><title>tamano</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css"></head>
+<body><div id="flow-panel" class="panel"><h3>Clasificaci&oacute;n por tama&ntilde;o, antes de cualquier modelo</h3>
+<p class="lead">Primero se mide el diff: l&iacute;neas, archivos, hunks y el bloque m&aacute;s denso que leer&iacute;a un modelo.</p>
+<pre class="term">VERDE  todo por debajo de los l&iacute;mites verdes    <span class="c">-> se revisa</span>
+GRIS   en medio                                  <span class="c">-> se pregunta al modelo de decisi&oacute;n: &iquest;mec&aacute;nico? &iquest;temas mezclados?</span>
+ROJO   alguna m&eacute;trica pasa su l&iacute;mite rojo        <span class="c">-> se rechaza y se propone c&oacute;mo partir</span></pre>
+<p>La propuesta se arma desde el diff real: primero commits coherentes, luego temas de conventional commits,
+luego paquetes en orden de importaci&oacute;n para Go y workspaces o features para TypeScript. Los tests van con
+su c&oacute;digo; los archivos generados y los datos van aparte. Un admin puede forzar una revisi&oacute;n grande para
+un commit exacto.</p></div></body></html>

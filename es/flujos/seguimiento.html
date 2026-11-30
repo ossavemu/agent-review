@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<link rel="canonical" href="https://ossavemu.github.io/agent-review/es/#flows"><title>seguimiento</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css"></head>
+<body><div id="flow-panel" class="panel"><h3>Seguimientos y disputas</h3>
+<p class="lead">Cada revisi&oacute;n deja un estado oculto: el commit revisado, el hash de los criterios y cada hallazgo.</p>
+<ul class="dash"><li>La siguiente revisi&oacute;n lee solo el delta desde ese commit y vuelve a verificar cada hallazgo abierto: <em>resuelto</em>, <em>abierto</em>, <em>reemplazado</em> o <em>falso positivo</em>.</li>
+<li>Los chequeos deterministas se recalculan en cada corrida, as&iacute; que publicar los screenshots resuelve el hallazgo de screenshots faltantes.</li>
+<li>Una disputa escrita con <code>@review</code> se verifica contra el c&oacute;digo. Solo se acepta con evidencia en el c&oacute;digo y si el modelo de decisi&oacute;n ya no ve el problema.</li>
+<li>Si cambiaron los criterios o se reescribi&oacute; la historia, empieza de nuevo con una revisi&oacute;n completa.</li></ul></div></body></html>

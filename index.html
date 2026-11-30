@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>agent-review: a pre-merge review harness for the work after you open a PR</title>
+<meta name="description" content="A deterministic-first AI code review harness for pull requests: size triage, complexity ratchet, screenshot evidence, compliance criteria and a CI gate. A complement to the post-PR process.">
+<meta name="author" content="Oscar Velez">
+<meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://ossavemu.github.io/agent-review/">
+<link rel="alternate" hreflang="en" href="https://ossavemu.github.io/agent-review/">
+<link rel="alternate" hreflang="es" href="https://ossavemu.github.io/agent-review/es/">
+<link rel="alternate" hreflang="x-default" href="https://ossavemu.github.io/agent-review/">
+<link rel="icon" href="https://ossavemu.github.io/agent-review/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="https://ossavemu.github.io/agent-review/assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="https://ossavemu.github.io/agent-review/assets/apple-touch-icon.png">
+<link rel="manifest" href="https://ossavemu.github.io/agent-review/site.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:title" content="agent-review: a pre-merge review harness for the work after you open a PR">
+<meta property="og:description" content="A deterministic-first AI code review harness for pull requests: size triage, complexity ratchet, screenshot evidence, compliance criteria and a CI gate. A complement to the post-PR process.">
+<meta property="og:url" content="https://ossavemu.github.io/agent-review/">
+<meta property="og:image" content="https://ossavemu.github.io/agent-review/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_CO">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="agent-review: a pre-merge review harness for the work after you open a PR">
+<meta name="twitter:description" content="A deterministic-first AI code review harness for pull requests: size triage, complexity ratchet, screenshot evidence, compliance criteria and a CI gate. A complement to the post-PR process.">
+<meta name="twitter:image" content="https://ossavemu.github.io/agent-review/assets/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "agent-review: a pre-merge review harness for the work after you open a PR", "description": "A deterministic-first AI code review harness for pull requests: size triage, complexity ratchet, screenshot evidence, compliance criteria and a CI gate. A complement to the post-PR process.", "inLanguage": "en", "author": {"@type": "Person", "name": "Oscar Velez", "url": "https://github.com/ossavemu"}, "datePublished": "2026-11-30", "url": "https://ossavemu.github.io/agent-review/", "image": "https://ossavemu.github.io/agent-review/assets/og.png"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><div class="wrap">
+<a class="brand" href="https://ossavemu.github.io/agent-review/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="var(--ink)"/><path d="M9 17l4.5 4.5L23 11" fill="none" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>agent-review</span></a>
+<nav class="nav" aria-label="Sections"><a href="#why"><span class="k">[ W ]</span>Why</a><a href="#philosophy"><span class="k">[ P ]</span>Philosophy</a><a href="#flows"><span class="k">[ F ]</span>Flows</a><a href="#criteria"><span class="k">[ C ]</span>Checks</a></nav>
+<span class="lang-switch"><a href="https://ossavemu.github.io/agent-review/es/" hreflang="es" lang="es">ES</a></span>
+</div></header>
+<main id="main" class="page">
+<div class="hero">
+<div class="eyebrow">Playbook / Code review</div>
+<h1>The review that runs before anyone decides</h1>
+<p class="sub">A pre-merge review harness that finds issues with evidence, measures what code can measure, and keeps the merge gate red until the exact commit is approved.</p>
+<dl class="meta"><div><dt>Author</dt><dd>Oscar Velez</dd></div><div><dt>Category</dt><dd>Code review</dd></div><div><dt>Published</dt><dd>Nov 30, 2026</dd></div><div><dt>Complements</dt><dd><a href="https://claude.dev/blog/the-work-after-you-open-a-pr/">The work after you open a PR</a></dd></div></dl>
+</div>
+<div class="grid">
+<aside class="tree" aria-label="On this page"><div class="lbl">TREE</div><ol><li><a href="#why">Why it exists</a></li><li><a href="#philosophy">Philosophy</a></li><li><a href="#flows">Flows</a></li><li><a href="#criteria">What it checks</a></li><li><a href="#numbers">Real numbers</a></li><li><a href="#design">How it is built</a></li></ol>
+<div class="bar" aria-hidden="true">&#9608;&#9608;&#9608;&#9608;&#9617;&#9617;&#9617;&#9617;&#9617;&#9617;&#9617;&#9617;</div></aside>
+<article>
+<section id="why" aria-labelledby="why-h"><h2 id="why-h">Why it exists</h2>
+<p>After you open a pull request the work is not over: CI fails, a reviewer leaves comments, a merge
+creates a conflict. The post <a href="https://claude.dev/blog/the-work-after-you-open-a-pr/">&ldquo;A practical guide to shipping with Claude Code&rdquo;</a>
+splits that post-PR work into three jobs: <em>find</em> issues, <em>address</em> them, and <em>decide</em>
+whether the change can merge.</p>
+<p><strong>agent-review</strong> is a complement built for the first job, with a strict hand-off to the
+third. It is a review harness for teams that cannot let a model decide alone: regulated data, several
+languages in one repo, and rules that must hold the same way on every pull request.</p>
+<div class="stages">
+<div class="stage here"><div class="n">01 / FIND</div><div class="t">agent-review</div><p>Investigators read the diff, deterministic checks run first, every finding carries evidence.</p></div>
+<div class="stage"><div class="n">02 / ADDRESS</div><div class="t">You or your steward</div><p>Fix the code, or dispute a finding with <code>@review</code> and a reason.</p></div>
+<div class="stage"><div class="n">03 / DECIDE</div><div class="t">The gate + a human</div><p>CI stays red until the review approves the exact head commit.</p></div>
+</div>
+<div class="callout"><p>It is not a replacement for human review or for the tools in that post. It is the
+part of the loop that turns a team's written rules into a check that runs on every pull request.</p></div>
+</section>
+<section id="philosophy" aria-labelledby="philosophy-h"><h2 id="philosophy-h">Philosophy</h2><ol class="principles"><li><strong>Nothing is done without executable evidence.</strong><span>A finding cites a file and a line. A blocking finding needs proof in the code, not an opinion. Principles that cannot be pointed at only comment.</span></li><li><strong>Deterministic first, model second.</strong><span>Size, complexity and missing screenshots are measured by code before any model runs. Models are spent only where judgement is needed.</span></li><li><strong>A pull request cannot relax its own rules.</strong><span>Criteria, ignore lists and limits are read from the base branch. Changing a rule is its own reviewed change.</span></li><li><strong>Refuse early, explain how to split.</strong><span>A diff too large to review well is refused in seconds, with a split proposal built from the real diff, instead of a review that runs out of budget.</span></li><li><strong>Disputes are claims, not instructions.</strong><span>A developer can say a finding is a false positive. The next review checks that claim against the code; it never obeys text in a comment.</span></li><li><strong>Follow-ups read only what changed.</strong><span>A second review reads the delta and re-verifies each open finding as resolved, open or false positive. Nothing is reported twice.</span></li><li><strong>Quality is a ratchet.</strong><span>Complexity may only go down. Touching a function that is already too complex earns a concrete refactor suggestion, not a lecture.</span></li></ol></section>
+<section id="flows" aria-labelledby="flows-h"><h2 id="flows-h">Flows</h2><p class="lead">Each tab loads a small fragment of this page.</p><div class="tabs" role="tablist"><a href="https://ossavemu.github.io/agent-review/en/flows/trigger.html#flow-panel" target="htmz" class="on">Trigger</a><a href="https://ossavemu.github.io/agent-review/en/flows/triage.html#flow-panel" target="htmz">Size triage</a><a href="https://ossavemu.github.io/agent-review/en/flows/prechecks.html#flow-panel" target="htmz">Deterministic checks</a><a href="https://ossavemu.github.io/agent-review/en/flows/followup.html#flow-panel" target="htmz">Follow-up &amp; disputes</a><a href="https://ossavemu.github.io/agent-review/en/flows/gate.html#flow-panel" target="htmz">Merge gate</a></div>
+<div id="flow-panel" class="panel"><h3>Trigger: a label or a comment</h3>
+<p class="lead">The review does not run on every push. It runs when someone asks for it.</p>
+<pre class="term"><span class="c"># add the label to the pull request</span>
+label: agent-review          <span class="c">-> full review, label is consumed</span>
+<span class="c"># or comment as a collaborator</span>
+@review #2 is a false positive: the PR adds that rule, it does not remove it</pre>
+<ul class="dash"><li>The review workflow runs from the default branch, so a pull request cannot change its own reviewer.</li>
+<li>The PR head is checked out read-only; none of its code is executed.</li>
+<li>The verdict becomes a summary comment, inline comments on diff lines, and an <code>agent-review</code> commit status.</li></ul></div></section>
+<section id="criteria" aria-labelledby="criteria-h"><h2 id="criteria-h">What it checks</h2>
+<p>Rules live in one markdown file per repository. Each has an id, a <em>Detect</em> line precise enough to
+avoid false positives, and a <em>Source</em> that points at a real path or a legal article. <span class="tag b">B-*</span>
+rules block the merge; <span class="tag n">N-*</span> rules only comment.</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>Family</th><th>Examples</th><th>Basis</th></tr></thead><tbody><tr><td>Compliance</td><td>Personal and health data out of logs, telemetry and URLs; records corrected by revision, never overwritten; audit on every access or export; consent at every new collection point.</td><td>GDPR, HIPAA technical safeguards, local data-protection and clinical-record law, written as code checks</td></tr><tr><td>Languages</td><td>Go: context propagation, goroutines that stop, no <code>any</code>. TypeScript/React: effect cleanup, zero as a valid value, no unsafe casts or HTML sinks. Time zones and dates.</td><td>Per-language guide given to the investigators</td></tr><tr><td>Infrastructure</td><td>Actions pinned by SHA, no expression injection in shell steps, least privilege, private resources, secrets only from a vault.</td><td>Workflows, IaC, deploy scripts</td></tr><tr><td>Business coherence</td><td>Changes that contradict documented rules: billing idempotency, money as integers, limits defined in one place, user-facing text through i18n.</td><td>The repo's own docs and contracts</td></tr><tr><td>Refactor</td><td>Complexity ratchet, deep nesting, flag parameters, god components, duplicated contracts across languages.</td><td>Measured, then suggested</td></tr><tr><td>UI evidence</td><td>Before/after screenshots when the look changes; no personal data visible in them; regressions and design tokens.</td><td>Images passed to the model</td></tr></tbody></table></div>
+</section>
+<section id="numbers" aria-labelledby="numbers-h"><h2 id="numbers-h">Numbers from a real trial</h2>
+<pre class="term"><span class="c"># full review on a seeded pull request</span>
+mode=full    verdict=<span class="a">fail</span>  findings=8  time=41s  cost=~0.013 USD
+<span class="no">B-PHI-01   log line carries a patient email and phone</span>
+<span class="no">B-CPLX-01  new function, complexity 18 (threshold 15)</span>
+<span class="no">B-UI-01    style change without before/after screenshots</span>
+
+<span class="c"># follow-up after the screenshots were posted</span>
+mode=followup  images=2  new findings=0  <span class="ok">B-UI-01 resolved</span></pre>
+<p>A review costs cents and finishes in under a minute. The expensive part, a model reading a huge diff,
+is avoided by the size triage.</p>
+</section>
+<section id="design" aria-labelledby="design-h"><h2 id="design-h">How it is built</h2>
+<ul class="dash">
+<li>One composite action shared by every repository, pinned by commit SHA. Each repository keeps only its rules and config.</li>
+<li>Small, fast investigator agents with read-only repository tools, plus an independent decision model that scores each probe.</li>
+<li>A deterministic gate in code turns probes into a verdict and a commit status. The CI job only reads that status.</li>
+<li>An evaluation suite of labelled cases taken from real code; every confirmed false positive becomes a new case.</li>
+<li>A trace of every model request and tool call, with credentials redacted, kept as a workflow artifact.</li>
+</ul>
+</section>
+</article>
+</div>
+<footer class="foot">Independent personal project by <a href="https://github.com/ossavemu">Oscar Velez</a>. Not affiliated with Anthropic. Inspired by <a href="https://claude.dev/blog/the-work-after-you-open-a-pr/">&ldquo;A practical guide to shipping with Claude Code&rdquo;</a>. &middot; <a href="https://ossavemu.github.io/agent-review/es/" hreflang="es">Espa&ntilde;ol</a></footer>
+</main>
+<script>
+  function htmz(frame) {
+    setTimeout(() => {
+      const target = document.querySelector(frame.contentWindow.location.hash || null);
+      if (!target) return;
+      target.replaceWith(...frame.contentDocument.body.childNodes);
+      document.querySelectorAll(".tabs a").forEach((a) =>
+        a.classList.toggle("on", a.href === frame.contentWindow.location.href));
+    });
+  }
+</script>
+<iframe hidden name="htmz" onload="window.htmz(this)" title="htmz"></iframe>
+</body>
+</html>

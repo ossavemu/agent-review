@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<link rel="canonical" href="https://ossavemu.github.io/agent-review/#flows"><title>followup</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css"></head>
+<body><div id="flow-panel" class="panel"><h3>Follow-ups and disputes</h3>
+<p class="lead">Each review leaves hidden state: the reviewed head, the criteria hash and every finding.</p>
+<ul class="dash"><li>The next review reads only the delta since that head and re-verifies each open finding: <em>resolved</em>, <em>open</em>, <em>superseded</em> or <em>false positive</em>.</li>
+<li>Deterministic checks are recomputed on every run, so posting screenshots resolves the missing-screenshot finding.</li>
+<li>A dispute written with <code>@review</code> is checked against the code. It is accepted only with code evidence and when the decision model no longer sees the problem.</li>
+<li>If the criteria changed or history was rewritten, it starts over with a full review.</li></ul></div></body></html>

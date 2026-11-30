@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<link rel="canonical" href="https://ossavemu.github.io/agent-review/#flows"><title>prechecks</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css"></head>
+<body><div id="flow-panel" class="panel"><h3>Deterministic checks</h3>
+<p class="lead">Two rules are decided by code, so the model never has to guess them.</p>
+<pre class="term"><span class="c"># complexity ratchet: only functions the diff adds or changes</span>
+new function  > threshold                <span class="no">blocking</span>
+changed       > threshold and score rose  <span class="no">blocking</span>
+changed       > threshold, not worse      advisory: one concrete refactor
+score went down                          <span class="ok">thanked in the summary</span>
+
+<span class="c"># UI evidence</span>
+look changed, no before/after table      <span class="no">blocking, explains the convention</span>
+screenshots found                        images passed to the model</pre>
+<p>Go is scored with a cyclomatic counter that matches gocyclo; TypeScript with Biome's cognitive complexity.
+Test files can be set to advisory only. The model then checks the screenshots for regressions and for any
+personal data visible in them.</p></div></body></html>

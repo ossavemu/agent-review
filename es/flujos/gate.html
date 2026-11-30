@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<link rel="canonical" href="https://ossavemu.github.io/agent-review/es/#flows"><title>gate</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css"></head>
+<body><div id="flow-panel" class="panel"><h3>El gate del merge</h3>
+<p class="lead">Un job de CI corre en cada push y lee una sola cosa: el status del commit.</p>
+<pre class="term">status del commit == aprobado   <span class="ok">gate verde</span>
+cualquier otra cosa             <span class="no">gate rojo</span>
+push nuevo                      <span class="c">-> necesita otra revisi&oacute;n (vuelve a poner el label)</span></pre>
+<p>Cuando una revisi&oacute;n aprueba, vuelve a correr los jobs de CI que fallaron, as&iacute; el gate pasa a verde sin
+reintentar a mano. La persona que mergea sigue decidiendo; el gate solo garantiza que las reglas se revisaron
+sobre el commit exacto.</p></div></body></html>

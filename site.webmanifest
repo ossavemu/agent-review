@@ -1,0 +1,20 @@
+{
+  "name": "agent-review",
+  "short_name": "agent-review",
+  "start_url": "https://ossavemu.github.io/agent-review/",
+  "display": "browser",
+  "background_color": "#faf9f5",
+  "theme_color": "#141413",
+  "icons": [
+    {
+      "src": "https://ossavemu.github.io/agent-review/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://ossavemu.github.io/agent-review/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
