@@ -9,6 +9,9 @@ AUTHOR = "Oscar Velez"
 AUTHOR_URL = "https://github.com/ossavemu"
 PUBLISHED = "2026-11-30"
 BLOG = "https://claude.dev/blog/the-work-after-you-open-a-pr/"
+REPO = "https://github.com/ossavemu/agent-review"
+SKILL = REPO + "/blob/main/skill/agent-review/SKILL.md"
+REFS = REPO + "/blob/main/skill/agent-review/references/"
 
 # Order an LLM (or a hurried human) should read the page in, with why.
 LLM_ROUTE = [
@@ -19,6 +22,8 @@ LLM_ROUTE = [
     ("Philosophy", "philosophy", "the seven rules behind every design choice"),
     ("What it checks", "criteria", "criteria families: compliance, languages, infrastructure, business, refactor, UI"),
     ("Numbers from a real trial", "numbers", "time and cost of a real review"),
+    ("Models", "models", "recommended models and cheaper levers for the same job"),
+    ("Use it as a skill", "skill", "install the skill that sets this up in any repository"),
 ]
 
 
@@ -166,6 +171,34 @@ mode=followup  images=2  new findings=0  <span class="ok">B-UI-01 resolved</span
 <p>A review costs cents and finishes in under a minute. The expensive part, a model reading a huge diff,
 is avoided by the size triage.</p>
 """),
+        ("models", "Models", f"""
+<p>Two roles, two models. The recommended pair is the one the production setup runs today.</p>
+{_cmp([
+    ("investigators + adjudicator", "<strong>Claude Haiku 5.5</strong>, effort <code>medium</code>: $0.10 in / $0.50 out per million tokens; tool use, web search, images for screenshots", "same model, with prompt caching on the stable prefix (cached input about 0.1x) and effort <code>low</code> for investigators"),
+    ("decision model", "<strong>Microsoft Decision-1.1</strong> (Azure AI Foundry): a calibrated probability per yes/no probe, independent from the writer", "Haiku 5.5 answering probes with structured output: one vendor, but self-reported probabilities"),
+], ("recommended", "cheaper for the same job"))}
+<p>Haiku 5.5 is already the cheapest Claude model, so savings come from levers, not a smaller model. Avoid older small
+models: Haiku 4.5 costs ten times more per token for a weaker result. Details in
+<a href="{REFS}models.md">models.md</a>.</p>
+"""),
+        ("skill", "Use it as a skill", f"""
+<p>Everything on this page is packaged as a skill that sets up the review in your own repository: it reads the tree,
+writes the criteria and config, wires the workflows and the gate, builds evals from your code, and verifies with a
+live trial before you merge anything.</p>
+<pre class="term"><span class="c"># install</span>
+git clone {REPO}
+cp -r agent-review/skill/agent-review ~/.claude/skills/
+
+<span class="c"># then, inside the repository to review, ask Claude Code:</span>
+<span class="a">set up an agent review for this repo, with compliance and complexity checks</span></pre>
+<ul class="dash">
+<li><a href="{SKILL}">SKILL.md</a>: the workflow, step by step.</li>
+<li><a href="{REFS}architecture.md">architecture.md</a>: the pipeline contract, triage limits, what can close a finding.</li>
+<li><a href="{REFS}criteria-template.md">criteria-template.md</a>: the format every rule follows.</li>
+<li><a href="{REFS}models.md">models.md</a>: recommended models and cheaper levers.</li>
+<li><a href="{REPO}">Repository</a>: the skill and this site.</li>
+</ul>
+"""),
         ("design", "How it is built", """
 <ul class="dash">
 <li>One composite action shared by every repository, pinned by commit SHA. Each repository keeps only its rules and config.</li>
@@ -189,10 +222,10 @@ T = {
         "sub": "A pre-merge review harness that finds issues with evidence, measures what code can measure, and keeps the merge gate red until the exact commit is approved.",
         "meta": [("Author", AUTHOR), ("Category", "Code review"), ("Published", "Nov 30, 2026"),
                  ("Complements", f'<a href="{BLOG}">The work after you open a PR</a>')],
-        "nav": [("W", "why", "Why"), ("P", "philosophy", "Philosophy"), ("D", "decisions", "Decisions"), ("F", "flows", "Flows"), ("C", "criteria", "Checks")],
+        "nav": [("W", "why", "Why"), ("P", "philosophy", "Philosophy"), ("D", "decisions", "Decisions"), ("F", "flows", "Flows"), ("C", "criteria", "Checks"), ("S", "skill", "Skill")],
         "nav_label": "Sections",
         "tree": [("why", "Why it exists"), ("philosophy", "Philosophy"), ("decisions", "Decision-based review"), ("flows", "Flows"),
-                 ("criteria", "What it checks"), ("numbers", "Real numbers"), ("design", "How it is built")],
+                 ("criteria", "What it checks"), ("numbers", "Real numbers"), ("models", "Models"), ("skill", "Use it as a skill"), ("design", "How it is built")],
         "tree_label": "On this page",
         "skip": "Skip to content",
         "flows": [("trigger", "Trigger"), ("triage", "Size triage"), ("prechecks", "Deterministic checks"),
@@ -298,6 +331,34 @@ mode=followup  images=2  new findings=0  <span class="ok">B-UI-01 resuelto</span
 <p>Una revisi&oacute;n cuesta centavos y termina en menos de un minuto. La parte cara, un modelo leyendo un diff
 enorme, se evita con la clasificaci&oacute;n por tama&ntilde;o.</p>
 """),
+        ("modelos", "Modelos", f"""
+<p>Dos roles, dos modelos. La pareja recomendada es la que corre hoy en producción.</p>
+{_cmp([
+    ("investigadores + adjudicador", "<strong>Claude Haiku 5.5</strong>, effort <code>medium</code>: USD 0.10 entrada / 0.50 salida por millón de tokens; herramientas, búsqueda web, imágenes para screenshots", "el mismo modelo, con prompt caching en el prefijo estable (entrada en caché a ~0.1x) y effort <code>low</code> para los investigadores"),
+    ("modelo de decisión", "<strong>Microsoft Decision-1.1</strong> (Azure AI Foundry): una probabilidad calibrada por sonda de sí/no, independiente de quien la escribe", "Haiku 5.5 respondiendo las sondas con salida estructurada: un solo proveedor, pero probabilidades autodeclaradas"),
+], ("recomendado", "más barato para lo mismo"))}
+<p>Haiku 5.5 ya es el modelo Claude más barato, así que el ahorro sale de palancas, no de un modelo más pequeño. Evita
+modelos pequeños viejos: Haiku 4.5 cuesta diez veces más por token y rinde menos. Detalles en
+<a href="{REFS}models.md">models.md</a>.</p>
+"""),
+        ("skill-es", "Úsalo como skill", f"""
+<p>Todo lo de esta página viene empaquetado como un skill que monta la revisión en tu propio repositorio: lee el árbol,
+escribe los criterios y la configuración, conecta los workflows y el gate, arma evals con tu código y verifica con una
+prueba real antes de mergear nada.</p>
+<pre class="term"><span class="c"># instalar</span>
+git clone {REPO}
+cp -r agent-review/skill/agent-review ~/.claude/skills/
+
+<span class="c"># luego, dentro del repositorio a revisar, pídele a Claude Code:</span>
+<span class="a">monta un agent review para este repo, con chequeos de cumplimiento y complejidad</span></pre>
+<ul class="dash">
+<li><a href="{SKILL}">SKILL.md</a>: el flujo de trabajo, paso a paso.</li>
+<li><a href="{REFS}architecture.md">architecture.md</a>: el contrato del pipeline, límites de tamaño, qué puede cerrar un hallazgo.</li>
+<li><a href="{REFS}criteria-template.md">criteria-template.md</a>: el formato de cada regla.</li>
+<li><a href="{REFS}models.md">models.md</a>: modelos recomendados y palancas más baratas.</li>
+<li><a href="{REPO}">Repositorio</a>: el skill y este sitio.</li>
+</ul>
+"""),
         ("diseno", "C&oacute;mo est&aacute; hecho", """
 <ul class="dash">
 <li>Una composite action compartida por todos los repositorios, fijada por SHA. Cada repositorio guarda solo sus reglas y su configuraci&oacute;n.</li>
@@ -320,10 +381,10 @@ T["es"] = {
     "sub": "Un harness de revisión pre-merge que encuentra problemas con evidencia, mide lo que el código puede medir y mantiene el gate del merge en rojo hasta que se aprueba el commit exacto.",
     "meta": [("Autor", AUTHOR), ("Categoría", "Revisión de código"), ("Publicado", "30 nov 2026"),
              ("Complementa", f'<a href="{BLOG}">The work after you open a PR</a>')],
-    "nav": [("P", "por-que", "Por qué"), ("F", "filosofia", "Filosofía"), ("D", "decisiones", "Decisiones"), ("L", "flujos", "Flujos"), ("C", "criterios", "Qué revisa")],
+    "nav": [("P", "por-que", "Por qué"), ("F", "filosofia", "Filosofía"), ("D", "decisiones", "Decisiones"), ("L", "flujos", "Flujos"), ("C", "criterios", "Qué revisa"), ("S", "skill-es", "Skill")],
     "nav_label": "Secciones",
     "tree": [("por-que", "Por qué existe"), ("filosofia", "Filosofía"), ("decisiones", "Revisión por decisiones"), ("flujos", "Flujos"),
-             ("criterios", "Qué revisa"), ("cifras", "Cifras reales"), ("diseno", "Cómo está hecho")],
+             ("criterios", "Qué revisa"), ("cifras", "Cifras reales"), ("modelos", "Modelos"), ("skill-es", "Úsalo como skill"), ("diseno", "Cómo está hecho")],
     "tree_label": "En esta página",
     "skip": "Saltar al contenido",
     "flows": [("disparo", "Disparo"), ("tamano", "Tamaño"), ("deterministas", "Chequeos deterministas"),

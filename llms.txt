@@ -13,6 +13,8 @@ A static, bilingual (English/Spanish) explainer of a pre-merge AI code review ha
 5. [Philosophy](https://ossavemu.github.io/agent-review/#philosophy): the seven rules behind every design choice (markdown: https://ossavemu.github.io/agent-review/index.md)
 6. [What it checks](https://ossavemu.github.io/agent-review/#criteria): criteria families: compliance, languages, infrastructure, business, refactor, UI (markdown: https://ossavemu.github.io/agent-review/index.md)
 7. [Numbers from a real trial](https://ossavemu.github.io/agent-review/#numbers): time and cost of a real review (markdown: https://ossavemu.github.io/agent-review/index.md)
+8. [Models](https://ossavemu.github.io/agent-review/#models): recommended models and cheaper levers for the same job (markdown: https://ossavemu.github.io/agent-review/index.md)
+9. [Use it as a skill](https://ossavemu.github.io/agent-review/#skill): install the skill that sets this up in any repository (markdown: https://ossavemu.github.io/agent-review/index.md)
 
 ## Docs
 
@@ -22,6 +24,9 @@ A static, bilingual (English/Spanish) explainer of a pre-merge AI code review ha
 
 ## Optional
 
+- [Skill (SKILL.md)](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/SKILL.md): the workflow that sets this review up in a repository
+- [architecture.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/architecture.md): pipeline contract and limits
+- [models.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/models.md): recommended models and cheaper levers
 - [HTML, English](https://ossavemu.github.io/agent-review/): the visual page with diagrams
 - [HTML, español](https://ossavemu.github.io/agent-review/es/): la página visual con diagramas
 - [Inspiration: the work after you open a PR](https://claude.dev/blog/the-work-after-you-open-a-pr/)

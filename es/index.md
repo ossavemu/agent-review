@@ -195,6 +195,40 @@ mode=followup  images=2  new findings=0  B-UI-01 resuelto
 
 Una revisión cuesta centavos y termina en menos de un minuto. La parte cara, un modelo leyendo un diff enorme, se evita con la clasificación por tamaño.
 
+## Modelos
+
+Dos roles, dos modelos. La pareja recomendada es la que corre hoy en producción.
+
+|  | recomendado | más barato para lo mismo |
+|---|---|---|
+| investigadores + adjudicador | **Claude Haiku 5.5**, effort `medium`: USD 0.10 entrada / 0.50 salida por millón de tokens; herramientas, búsqueda web, imágenes para screenshots | el mismo modelo, con prompt caching en el prefijo estable (entrada en caché a ~0.1x) y effort `low` para los investigadores |
+| modelo de decisión | **Microsoft Decision-1.1** (Azure AI Foundry): una probabilidad calibrada por sonda de sí/no, independiente de quien la escribe | Haiku 5.5 respondiendo las sondas con salida estructurada: un solo proveedor, pero probabilidades autodeclaradas |
+
+Haiku 5.5 ya es el modelo Claude más barato, así que el ahorro sale de palancas, no de un modelo más pequeño. Evita modelos pequeños viejos: Haiku 4.5 cuesta diez veces más por token y rinde menos. Detalles en [models.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/models.md).
+
+## Úsalo como skill
+
+Todo lo de esta página viene empaquetado como un skill que monta la revisión en tu propio repositorio: lee el árbol, escribe los criterios y la configuración, conecta los workflows y el gate, arma evals con tu código y verifica con una prueba real antes de mergear nada.
+
+```
+# instalar
+git clone https://github.com/ossavemu/agent-review
+cp -r agent-review/skill/agent-review ~/.claude/skills/
+
+# luego, dentro del repositorio a revisar, pídele a Claude Code:
+monta un agent review para este repo, con chequeos de cumplimiento y complejidad
+```
+
+- [SKILL.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/SKILL.md): el flujo de trabajo, paso a paso.
+
+- [architecture.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/architecture.md): el contrato del pipeline, límites de tamaño, qué puede cerrar un hallazgo.
+
+- [criteria-template.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/criteria-template.md): el formato de cada regla.
+
+- [models.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/models.md): modelos recomendados y palancas más baratas.
+
+- [Repositorio](https://github.com/ossavemu/agent-review): el skill y este sitio.
+
 ## Cómo está hecho
 
 - Una composite action compartida por todos los repositorios, fijada por SHA. Cada repositorio guarda solo sus reglas y su configuración.

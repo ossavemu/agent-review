@@ -206,6 +206,9 @@ A static, bilingual (English/Spanish) explainer of a pre-merge AI code review ha
 
 ## Optional
 
+- [Skill (SKILL.md)]({C.SKILL}): the workflow that sets this review up in a repository
+- [architecture.md]({C.REFS}architecture.md): pipeline contract and limits
+- [models.md]({C.REFS}models.md): recommended models and cheaper levers
 - [HTML, English]({BASE}/): the visual page with diagrams
 - [HTML, español]({BASE}/es/): la página visual con diagramas
 - [Inspiration: the work after you open a PR]({C.BLOG})

@@ -195,6 +195,40 @@ mode=followup  images=2  new findings=0  B-UI-01 resolved
 
 A review costs cents and finishes in under a minute. The expensive part, a model reading a huge diff, is avoided by the size triage.
 
+## Models
+
+Two roles, two models. The recommended pair is the one the production setup runs today.
+
+|  | recommended | cheaper for the same job |
+|---|---|---|
+| investigators + adjudicator | **Claude Haiku 5.5**, effort `medium`: $0.10 in / $0.50 out per million tokens; tool use, web search, images for screenshots | same model, with prompt caching on the stable prefix (cached input about 0.1x) and effort `low` for investigators |
+| decision model | **Microsoft Decision-1.1** (Azure AI Foundry): a calibrated probability per yes/no probe, independent from the writer | Haiku 5.5 answering probes with structured output: one vendor, but self-reported probabilities |
+
+Haiku 5.5 is already the cheapest Claude model, so savings come from levers, not a smaller model. Avoid older small models: Haiku 4.5 costs ten times more per token for a weaker result. Details in [models.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/models.md).
+
+## Use it as a skill
+
+Everything on this page is packaged as a skill that sets up the review in your own repository: it reads the tree, writes the criteria and config, wires the workflows and the gate, builds evals from your code, and verifies with a live trial before you merge anything.
+
+```
+# install
+git clone https://github.com/ossavemu/agent-review
+cp -r agent-review/skill/agent-review ~/.claude/skills/
+
+# then, inside the repository to review, ask Claude Code:
+set up an agent review for this repo, with compliance and complexity checks
+```
+
+- [SKILL.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/SKILL.md): the workflow, step by step.
+
+- [architecture.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/architecture.md): the pipeline contract, triage limits, what can close a finding.
+
+- [criteria-template.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/criteria-template.md): the format every rule follows.
+
+- [models.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/models.md): recommended models and cheaper levers.
+
+- [Repository](https://github.com/ossavemu/agent-review): the skill and this site.
+
 ## How it is built
 
 - One composite action shared by every repository, pinned by commit SHA. Each repository keeps only its rules and config.
