@@ -82,7 +82,7 @@ The defaults all fail safe. An unknown status counts as open. A dismissal withou
 
 ## Flows
 
-Each tab loads a small fragment of this page.
+Pick a step to see how it works.
 
 ### Trigger
 
@@ -103,25 +103,60 @@ label: agent-review          -> full review, label is consumed
 
 ### Size triage
 
-The diff is measured first: lines, files, hunks, and the densest chunk a model would read.
+Move the sliders or pick a real pull request size. The verdict is computed with the same limits and rules the harness uses.
 
-```
-GREEN  all metrics under the green limits       -> review
-GRAY   in between                               -> ask the decision model: mechanical? mixed concerns?
-RED    any metric over its red limit            -> refuse, post a split proposal
-```
+Small fixMid-size featureMega PR
 
-> **Diagram: Size triage.** Five metrics are measured. All under green: review. Any over red: refuse with a split proposal. Otherwise the decision model answers three questions and simple rules decide.
+Changed lines
+2,177
 
-| metric | green up to | red above |
-|---|---|---|
-| lines (+/-) | 3000 | 6000 |
-| files | 120 | 200 |
-| hunks | 80 | 300 |
-| hunks in densest 60k-char chunk | 40 | 80 |
-| 60k-char chunks | 16 | 24 |
+green ≤ 3,000 · red > 6,000
 
-The split proposal is built from the real diff: cohesive commits first, then conventional-commit concerns, then packages in import order for Go and workspaces or features for TypeScript. Tests stay with their code; generated files and data go apart. An admin can force a large review for one exact commit.
+Files
+48
+
+green ≤ 120 · red > 200
+
+Hunks
+96
+
+green ≤ 80 · red > 300
+
+Hunks in densest chunk
+41
+
+green ≤ 40 · red > 80
+
+60k-char chunks
+3
+
+green ≤ 16 · red > 24
+
+GRAY
+
+Above green on hunks and hunks in densest chunk, under red everywhere. The decision model is asked three questions.
+
+Decision model
+
+p(mixed concerns)
+
+0.30
+
+p(risky logic)
+
+0.62
+
+p(mechanical)
+
+0.20
+
+Outcome
+
+split
+
+mixed or risky at least 0.50
+
+A refused pull request gets a split proposal built from the real diff: cohesive commits first, then conventional-commit concerns, then packages in import order for Go and workspaces or features for TypeScript. Tests stay with their code; generated files and data go apart. An admin can force one exact commit with `/agent-review force-large `.
 
 ### Deterministic checks
 

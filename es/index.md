@@ -82,7 +82,7 @@ Todos los valores por defecto fallan hacia el lado seguro. Un estado desconocido
 
 ## Flujos
 
-Cada pestaña carga un fragmento pequeño de esta página.
+Elige un paso para ver cómo funciona.
 
 ### Disparo
 
@@ -103,25 +103,60 @@ label: agent-review          -> revisión completa, el label se consume
 
 ### Tamaño
 
-Primero se mide el diff: líneas, archivos, hunks y el bloque más denso que leería un modelo.
+Mueve los controles o elige el tamaño de una PR real. El veredicto se calcula con los mismos límites y reglas que usa el harness.
 
-```
-VERDE  todo por debajo de los límites verdes    -> se revisa
-GRIS   en medio                                  -> se pregunta al modelo de decisión: ¿mecánico? ¿temas mezclados?
-ROJO   alguna métrica pasa su límite rojo        -> se rechaza y se propone cómo partir
-```
+Fix pequeñoFeature medianaPR gigante
 
-> **Diagram: Clasificación por tamaño.** Se miden cinco métricas. Todas bajo el verde: se revisa. Alguna sobre el rojo: se rechaza con propuesta de partición. Si no, el modelo de decisión responde tres preguntas y reglas simples deciden.
+Líneas cambiadas
+2,177
 
-| métrica | verde hasta | rojo desde |
-|---|---|---|
-| líneas (+/-) | 3000 | 6000 |
-| archivos | 120 | 200 |
-| hunks | 80 | 300 |
-| hunks en el bloque de 60k más denso | 40 | 80 |
-| bloques de 60k caracteres | 16 | 24 |
+verde ≤ 3,000 · rojo > 6,000
 
-La propuesta se arma desde el diff real: primero commits coherentes, luego temas de conventional commits, luego paquetes en orden de importación para Go y workspaces o features para TypeScript. Los tests van con su código; los archivos generados y los datos van aparte. Un admin puede forzar una revisión grande para un commit exacto.
+Archivos
+48
+
+verde ≤ 120 · rojo > 200
+
+Hunks
+96
+
+verde ≤ 80 · rojo > 300
+
+Hunks en el bloque más denso
+41
+
+verde ≤ 40 · rojo > 80
+
+Bloques de 60k caracteres
+3
+
+verde ≤ 16 · rojo > 24
+
+GRIS
+
+Pasa el verde en hunks y hunks en el bloque más denso y no llega al rojo. Se le hacen tres preguntas al modelo de decisión.
+
+Modelo de decisión
+
+p(temas mezclados)
+
+0.30
+
+p(lógica riesgosa)
+
+0.62
+
+p(mecánico)
+
+0.20
+
+Resultado
+
+partir
+
+mezcla o riesgo de 0.50 o más
+
+Una PR rechazada recibe una propuesta de partición hecha desde el diff real: primero commits coherentes, luego temas de conventional commits, luego paquetes en orden de importación para Go y workspaces o features para TypeScript. Los tests van con su código; los generados y los datos van aparte. Un admin puede forzar un commit exacto con `/agent-review force-large `.
 
 ### Chequeos deterministas
 

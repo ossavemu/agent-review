@@ -3,6 +3,7 @@
 import os
 
 import diagrams as D
+import simulator as SIM
 
 BASE_URL = os.environ.get("SITE_BASE", "https://ossavemu.github.io/agent-review")
 AUTHOR = "Oscar Velez"
@@ -145,7 +146,7 @@ splits that into roles that check each other, and the final verdict is computed 
 a dismissal. If the decision model is down during triage, the pull request is not reviewed and the gate stays red.
 Nothing turns green because a model was quiet.</p></div>
 """),
-        ("flows", "Flows", '<p class="lead">Each tab loads a small fragment of this page.</p>' + flows),
+        ("flows", "Flows", '<p class="lead">Pick a step to see how it works.</p>' + flows),
         ("criteria", "What it checks", f"""
 <p>Rules live in one markdown file per repository. Each has an id, a <em>Detect</em> line precise enough to
 avoid false positives, and a <em>Source</em> that points at a real path or a legal article. <span class="tag b">B-*</span>
@@ -305,7 +306,7 @@ iguales. agent-review separa eso en roles que se vigilan entre sí, y el veredic
 Un descarte sin razón no es un descarte. Si el modelo de decisión está caído durante la clasificación por tamaño, la PR
 no se revisa y el gate sigue en rojo. Nada pasa a verde porque un modelo se quedó callado.</p></div>
 """),
-        ("flujos", "Flujos", '<p class="lead">Cada pesta&ntilde;a carga un fragmento peque&ntilde;o de esta p&aacute;gina.</p>' + flows),
+        ("flujos", "Flujos", '<p class="lead">Elige un paso para ver c&oacute;mo funciona.</p>' + flows),
         ("criterios", "Qu&eacute; revisa", f"""
 <p>Las reglas viven en un archivo markdown por repositorio. Cada una tiene un id, una l&iacute;nea <em>Detect</em>
 lo bastante precisa para evitar falsos positivos y una <em>Source</em> que apunta a una ruta real o a un art&iacute;culo
@@ -411,14 +412,11 @@ label: agent-review          <span class="c">-> full review, label is consumed</
 <li>The PR head is checked out read-only; none of its code is executed.</li>
 <li>The verdict becomes a summary comment, inline comments on diff lines, and an <code>agent-review</code> commit status.</li></ul>""",
         "triage": """<h3>Size triage, before any model</h3>
-<p class="lead">The diff is measured first: lines, files, hunks, and the densest chunk a model would read.</p>
-<pre class="term">GREEN  all metrics under the green limits       <span class="c">-> review</span>
-GRAY   in between                               <span class="c">-> ask the decision model: mechanical? mixed concerns?</span>
-RED    any metric over its red limit            <span class="c">-> refuse, post a split proposal</span></pre>
-""" + D.triage("en") + _thresh(THRESH_ROWS, ("metric", "green up to", "red above")) + """
-<p>The split proposal is built from the real diff: cohesive commits first, then conventional-commit concerns,
-then packages in import order for Go and workspaces or features for TypeScript. Tests stay with their code;
-generated files and data go apart. An admin can force a large review for one exact commit.</p>""",
+""" + SIM.render("en") + """
+<p>A refused pull request gets a split proposal built from the real diff: cohesive commits first, then
+conventional-commit concerns, then packages in import order for Go and workspaces or features for TypeScript.
+Tests stay with their code; generated files and data go apart. An admin can force one exact commit with
+<code>/agent-review force-large &lt;sha&gt;</code>.</p>""",
         "prechecks": """<h3>Deterministic checks</h3>
 <p class="lead">Two rules are decided by code, so the model never has to guess them.</p>
 <pre class="term"><span class="c"># complexity ratchet: only functions the diff adds or changes</span>
@@ -459,15 +457,11 @@ label: agent-review          <span class="c">-> revisi&oacute;n completa, el lab
 <li>El c&oacute;digo de la PR se baja solo para leerlo; nada de &eacute;l se ejecuta.</li>
 <li>El veredicto queda como un comentario resumen, comentarios en las l&iacute;neas del diff y un status <code>agent-review</code> en el commit.</li></ul>""",
         "tamano": """<h3>Clasificaci&oacute;n por tama&ntilde;o, antes de cualquier modelo</h3>
-<p class="lead">Primero se mide el diff: l&iacute;neas, archivos, hunks y el bloque m&aacute;s denso que leer&iacute;a un modelo.</p>
-<pre class="term">VERDE  todo por debajo de los l&iacute;mites verdes    <span class="c">-> se revisa</span>
-GRIS   en medio                                  <span class="c">-> se pregunta al modelo de decisi&oacute;n: &iquest;mec&aacute;nico? &iquest;temas mezclados?</span>
-ROJO   alguna m&eacute;trica pasa su l&iacute;mite rojo        <span class="c">-> se rechaza y se propone c&oacute;mo partir</span></pre>
-""" + D.triage("es") + _thresh(THRESH_ROWS_ES, ("métrica", "verde hasta", "rojo desde")) + """
-<p>La propuesta se arma desde el diff real: primero commits coherentes, luego temas de conventional commits,
-luego paquetes en orden de importaci&oacute;n para Go y workspaces o features para TypeScript. Los tests van con
-su c&oacute;digo; los archivos generados y los datos van aparte. Un admin puede forzar una revisi&oacute;n grande para
-un commit exacto.</p>""",
+""" + SIM.render("es") + """
+<p>Una PR rechazada recibe una propuesta de partici&oacute;n hecha desde el diff real: primero commits coherentes,
+luego temas de conventional commits, luego paquetes en orden de importaci&oacute;n para Go y workspaces o features
+para TypeScript. Los tests van con su c&oacute;digo; los generados y los datos van aparte. Un admin puede forzar un
+commit exacto con <code>/agent-review force-large &lt;sha&gt;</code>.</p>""",
         "deterministas": """<h3>Chequeos deterministas</h3>
 <p class="lead">Dos reglas las decide el c&oacute;digo, para que el modelo nunca tenga que adivinarlas.</p>
 <pre class="term"><span class="c"># trinquete de complejidad: solo funciones que el diff agrega o cambia</span>

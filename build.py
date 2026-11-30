@@ -16,10 +16,19 @@ import pathlib
 import re
 
 import content as C
+import hashlib
 import md
 
 ROOT = pathlib.Path(__file__).resolve().parent
 BASE = C.BASE_URL.rstrip("/")
+
+
+def _ver(rel):
+    return hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()[:10]
+
+
+CSS_V = _ver("assets/site.css")
+JS_V = _ver("assets/site.js")
 
 HTMZ = """<script>
   function htmz(frame) {
@@ -95,7 +104,8 @@ def head(lang, title, desc, path, alt_path):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="{BASE}/assets/site.css">
+<link rel="stylesheet" href="{BASE}/assets/site.css?v={CSS_V}">
+<script defer src="{BASE}/assets/site.js?v={JS_V}"></script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>"""
 
@@ -164,7 +174,7 @@ def fragment(lang, slug, body):
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <link rel="canonical" href="{canonical}"><title>{e(slug)}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="{BASE}/assets/site.css"></head>
+<link rel="stylesheet" href="{BASE}/assets/site.css?v={CSS_V}"></head>
 <body>{panel(body)}</body></html>
 """
 
@@ -256,7 +266,7 @@ def main():
     write("404.html", f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>404 / agent-review</title><link rel="icon" href="{BASE}/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{BASE}/assets/site.css"></head>
+<link rel="stylesheet" href="{BASE}/assets/site.css?v={CSS_V}"></head>
 <body><main class="page"><div class="hero"><div class="eyebrow">404</div>
 <h1>Not found / No encontrado</h1>
 <p class="sub"><a href="{BASE}/">English</a> &middot; <a href="{BASE}/es/">Espa&ntilde;ol</a></p></div></main></body></html>

@@ -2,14 +2,58 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <link rel="canonical" href="https://ossavemu.github.io/agent-review/es/#flows"><title>tamano</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css"></head>
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=1e7dc96aec"></head>
 <body><div id="flow-panel" class="panel"><h3>Clasificaci&oacute;n por tama&ntilde;o, antes de cualquier modelo</h3>
-<p class="lead">Primero se mide el diff: l&iacute;neas, archivos, hunks y el bloque m&aacute;s denso que leer&iacute;a un modelo.</p>
-<pre class="term">VERDE  todo por debajo de los l&iacute;mites verdes    <span class="c">-> se revisa</span>
-GRIS   en medio                                  <span class="c">-> se pregunta al modelo de decisi&oacute;n: &iquest;mec&aacute;nico? &iquest;temas mezclados?</span>
-ROJO   alguna m&eacute;trica pasa su l&iacute;mite rojo        <span class="c">-> se rechaza y se propone c&oacute;mo partir</span></pre>
-<figure class="dg" style="--minw:620px"><svg viewBox="0 0 760 360" role="img" aria-labelledby="t-8236151936432932627 d-8236151936432932627"><title id="t-8236151936432932627">Clasificación por tamaño</title><desc id="d-8236151936432932627">Se miden cinco métricas. Todas bajo el verde: se revisa. Alguna sobre el rojo: se rechaza con propuesta de partición. Si no, el modelo de decisión responde tres preguntas y reglas simples deciden.</desc><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-ah" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="dg-box dg-ink" x="210" y="14" width="340" height="52" rx="4"/><text class="dg-t" x="380.0" y="33.0" text-anchor="middle" dominant-baseline="middle">medir el diff</text><text class="dg-s" x="380.0" y="51.0" text-anchor="middle" dominant-baseline="middle">líneas, archivos, hunks, bloques, bloque más denso</text><rect class="dg-box dg-green" x="30" y="120" width="170" height="52" rx="4"/><text class="dg-t" x="115.0" y="139.0" text-anchor="middle" dominant-baseline="middle">VERDE</text><text class="dg-s" x="115.0" y="157.0" text-anchor="middle" dominant-baseline="middle">se revisa</text><rect class="dg-box dg-hl" x="295" y="120" width="170" height="52" rx="4"/><text class="dg-t" x="380.0" y="139.0" text-anchor="middle" dominant-baseline="middle">GRIS</text><text class="dg-s" x="380.0" y="157.0" text-anchor="middle" dominant-baseline="middle">preguntar al modelo</text><rect class="dg-box dg-redbox" x="560" y="120" width="170" height="52" rx="4"/><text class="dg-t" x="645.0" y="139.0" text-anchor="middle" dominant-baseline="middle">ROJO</text><text class="dg-s" x="645.0" y="157.0" text-anchor="middle" dominant-baseline="middle">rechazo + partición</text><path class="dg-a" d="M330,66 L330,90 L115,90 L115,118" marker-end="url(#ah)" fill="none"/><text class="dg-l" x="200" y="84" text-anchor="middle">todo &lt;= verde</text><path class="dg-a" d="M380,66 L380,118" marker-end="url(#ah)"/><text class="dg-l" x="388" y="98" text-anchor="start">si no</text><path class="dg-a" d="M430,66 L430,90 L645,90 L645,118" marker-end="url(#ah)" fill="none"/><text class="dg-l" x="560" y="84" text-anchor="middle">alguna &gt; rojo</text><rect class="dg-box" x="220" y="206" width="320" height="40" rx="4"/><text class="dg-s" x="380.0" y="226.0" text-anchor="middle" dominant-baseline="middle">p(mezcla), p(riesgo), p(mecánico)</text><path class="dg-a" d="M380,172 L380,204" marker-end="url(#ah)"/><rect class="dg-box dg-green" x="10" y="290" width="210" height="44" rx="4"/><text class="dg-t" x="115.0" y="305.0" text-anchor="middle" dominant-baseline="middle">revisar</text><text class="dg-s" x="115.0" y="323.0" text-anchor="middle" dominant-baseline="middle">mezcla, riesgo &lt; 0.50</text><rect class="dg-box dg-green" x="250" y="290" width="260" height="44" rx="4"/><text class="dg-t" x="380.0" y="305.0" text-anchor="middle" dominant-baseline="middle">revisar</text><text class="dg-s" x="380.0" y="323.0" text-anchor="middle" dominant-baseline="middle">mecánico &gt;= 0.75 y riesgo &lt; 0.50</text><rect class="dg-box dg-redbox" x="540" y="290" width="210" height="44" rx="4"/><text class="dg-t" x="645.0" y="305.0" text-anchor="middle" dominant-baseline="middle">partir</text><text class="dg-s" x="645.0" y="323.0" text-anchor="middle" dominant-baseline="middle">si no, o el modelo falla</text><path class="dg-a" d="M260,246 L115,288" marker-end="url(#ah)" fill="none"/><path class="dg-a" d="M380,246 L380,288" marker-end="url(#ah)"/><path class="dg-a" d="M500,246 L645,288" marker-end="url(#ah)" fill="none"/><text class="dg-l" x="740" y="196" text-anchor="end">admin: /agent-review force-large &lt;sha&gt;</text></svg></figure><div class="table-wrap"><table class="data"><thead><tr><th>métrica</th><th>verde hasta</th><th>rojo desde</th></tr></thead><tbody><tr><td>líneas (+/-)</td><td>3000</td><td>6000</td></tr><tr><td>archivos</td><td>120</td><td>200</td></tr><tr><td>hunks</td><td>80</td><td>300</td></tr><tr><td>hunks en el bloque de 60k más denso</td><td>40</td><td>80</td></tr><tr><td>bloques de 60k caracteres</td><td>16</td><td>24</td></tr></tbody></table></div>
-<p>La propuesta se arma desde el diff real: primero commits coherentes, luego temas de conventional commits,
-luego paquetes en orden de importaci&oacute;n para Go y workspaces o features para TypeScript. Los tests van con
-su c&oacute;digo; los archivos generados y los datos van aparte. Un admin puede forzar una revisi&oacute;n grande para
-un commit exacto.</p></div></body></html>
+<div class="sim" data-sim='{&quot;metrics&quot;: [[&quot;lines&quot;, 3000, 6000, 12000], [&quot;files&quot;, 120, 200, 400], [&quot;hunks&quot;, 80, 300, 600], [&quot;dense&quot;, 40, 80, 160], [&quot;chunks&quot;, 16, 24, 48]], &quot;presets&quot;: {&quot;small&quot;: {&quot;lines&quot;: 34, &quot;files&quot;: 3, &quot;hunks&quot;: 5, &quot;dense&quot;: 5, &quot;chunks&quot;: 1}, &quot;feature&quot;: {&quot;lines&quot;: 2177, &quot;files&quot;: 48, &quot;hunks&quot;: 96, &quot;dense&quot;: 41, &quot;chunks&quot;: 3}, &quot;mega&quot;: {&quot;lines&quot;: 11358, &quot;files&quot;: 83, &quot;hunks&quot;: 420, &quot;dense&quot;: 95, &quot;chunks&quot;: 9}}, &quot;split&quot;: 0.5, &quot;mech&quot;: 0.75, &quot;labels&quot;: {&quot;lines&quot;: &quot;Líneas cambiadas&quot;, &quot;files&quot;: &quot;Archivos&quot;, &quot;hunks&quot;: &quot;Hunks&quot;, &quot;dense&quot;: &quot;Hunks en el bloque más denso&quot;, &quot;chunks&quot;: &quot;Bloques de 60k caracteres&quot;}, &quot;band&quot;: {&quot;green&quot;: &quot;VERDE&quot;, &quot;gray&quot;: &quot;GRIS&quot;, &quot;red&quot;: &quot;ROJO&quot;}, &quot;why&quot;: {&quot;green&quot;: &quot;Todas las métricas están dentro del límite verde. Se revisa.&quot;, &quot;gray&quot;: &quot;Pasa el verde en {over} y no llega al rojo. Se le hacen tres preguntas al modelo de decisión.&quot;, &quot;red&quot;: &quot;Pasa el límite rojo en {over}. Se rechaza en segundos con una propuesta de partición; no corre ningún modelo.&quot;}, &quot;verdict&quot;: {&quot;review&quot;: &quot;revisar&quot;, &quot;split&quot;: &quot;partir&quot;}, &quot;rule&quot;: {&quot;none&quot;: &quot;mezcla y riesgo por debajo de 0.50&quot;, &quot;mech&quot;: &quot;mecánico de 0.75 o más y riesgo por debajo de 0.50&quot;, &quot;split&quot;: &quot;mezcla o riesgo de 0.50 o más&quot;}, &quot;join&quot;: &quot; y &quot;}'>
+<p class="lead">Mueve los controles o elige el tamaño de una PR real. El veredicto se calcula con los mismos límites y reglas que usa el harness.</p>
+<div class="sim-presets" role="group"><button type="button" data-preset="small" aria-pressed="false">Fix pequeño</button><button type="button" data-preset="feature" aria-pressed="true">Feature mediana</button><button type="button" data-preset="mega" aria-pressed="false">PR gigante</button></div>
+<div class="sim-grid">
+<div class="sim-metrics"><div class="sim-row" data-zone="green">
+<label for="sim-es-lines">Líneas cambiadas</label>
+<output for="sim-es-lines" class="sim-val">2,177</output>
+<input class="zone" type="range" id="sim-es-lines" name="lines" min="0" max="12000" step="1" value="2177" style="--g:25.0%;--r:50.0%">
+<div class="sim-lim">verde &le; 3,000 &middot; rojo &gt; 6,000</div>
+</div><div class="sim-row" data-zone="green">
+<label for="sim-es-files">Archivos</label>
+<output for="sim-es-files" class="sim-val">48</output>
+<input class="zone" type="range" id="sim-es-files" name="files" min="0" max="400" step="1" value="48" style="--g:30.0%;--r:50.0%">
+<div class="sim-lim">verde &le; 120 &middot; rojo &gt; 200</div>
+</div><div class="sim-row" data-zone="gray">
+<label for="sim-es-hunks">Hunks</label>
+<output for="sim-es-hunks" class="sim-val">96</output>
+<input class="zone" type="range" id="sim-es-hunks" name="hunks" min="0" max="600" step="1" value="96" style="--g:13.3%;--r:50.0%">
+<div class="sim-lim">verde &le; 80 &middot; rojo &gt; 300</div>
+</div><div class="sim-row" data-zone="gray">
+<label for="sim-es-dense">Hunks en el bloque más denso</label>
+<output for="sim-es-dense" class="sim-val">41</output>
+<input class="zone" type="range" id="sim-es-dense" name="dense" min="0" max="160" step="1" value="41" style="--g:25.0%;--r:50.0%">
+<div class="sim-lim">verde &le; 40 &middot; rojo &gt; 80</div>
+</div><div class="sim-row" data-zone="green">
+<label for="sim-es-chunks">Bloques de 60k caracteres</label>
+<output for="sim-es-chunks" class="sim-val">3</output>
+<input class="zone" type="range" id="sim-es-chunks" name="chunks" min="0" max="48" step="1" value="3" style="--g:33.3%;--r:50.0%">
+<div class="sim-lim">verde &le; 16 &middot; rojo &gt; 24</div>
+</div></div>
+<div class="sim-result" aria-live="polite">
+<div class="sim-band" data-band="gray">GRIS</div>
+<p class="sim-why">Pasa el verde en hunks y hunks en el bloque más denso y no llega al rojo. Se le hacen tres preguntas al modelo de decisión.</p>
+<div class="sim-jev">
+<div class="sim-sub">Modelo de decisión</div>
+<div class="sim-prob"><label for="simp-es-mixed">p(temas mezclados)</label>
+<input type="range" id="simp-es-mixed" name="p-mixed" min="0" max="1" step="0.01" value="0.3">
+<output for="simp-es-mixed" class="sim-val">0.30</output></div><div class="sim-prob"><label for="simp-es-risky">p(lógica riesgosa)</label>
+<input type="range" id="simp-es-risky" name="p-risky" min="0" max="1" step="0.01" value="0.62">
+<output for="simp-es-risky" class="sim-val">0.62</output></div><div class="sim-prob"><label for="simp-es-mech">p(mecánico)</label>
+<input type="range" id="simp-es-mech" name="p-mech" min="0" max="1" step="0.01" value="0.2">
+<output for="simp-es-mech" class="sim-val">0.20</output></div>
+<div class="sim-out"><span class="sim-sub">Resultado</span>
+<strong class="sim-verdict" data-v="split">partir</strong>
+<span class="sim-rule">mezcla o riesgo de 0.50 o más</span></div>
+</div>
+</div>
+</div>
+</div>
+<p>Una PR rechazada recibe una propuesta de partici&oacute;n hecha desde el diff real: primero commits coherentes,
+luego temas de conventional commits, luego paquetes en orden de importaci&oacute;n para Go y workspaces o features
+para TypeScript. Los tests van con su c&oacute;digo; los generados y los datos van aparte. Un admin puede forzar un
+commit exacto con <code>/agent-review force-large &lt;sha&gt;</code>.</p></div></body></html>
