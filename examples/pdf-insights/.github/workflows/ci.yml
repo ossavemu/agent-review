@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12.8"
+          python-version: "3.14.7"
       - run: python -m py_compile service/*.py
 
   test:
@@ -31,7 +31,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12.8"
+          python-version: "3.14.7"
       - run: python -m unittest discover -s tests -t .
 
   # Reads the agent-review commit status on the exact head. It never runs the
