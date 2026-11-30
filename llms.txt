@@ -1,0 +1,27 @@
+# agent-review
+
+> A deterministic-first AI code review harness for pull requests: size triage, complexity ratchet, screenshot evidence, compliance criteria and a CI gate. A complement to the post-PR process.
+
+A static, bilingual (English/Spanish) explainer of a pre-merge AI code review harness: how pull requests are triaged by size, which checks are deterministic, how investigator agents write yes/no probes that an independent decision model scores, how an adjudicator and a code gate turn them into a verdict, and how follow-ups and disputes work. It complements the post-PR process in [A practical guide to shipping with Claude Code](https://claude.dev/blog/the-work-after-you-open-a-pr/). Independent personal project, not affiliated with Anthropic.
+
+## Reading route (fastest path to understand it)
+
+1. [Decision-based review](https://ossavemu.github.io/agent-review/#decisions): the core idea: probes, probabilities, adjudication, a code gate (markdown: https://ossavemu.github.io/agent-review/index.md)
+2. [Flows: Size triage](https://ossavemu.github.io/agent-review/#flows): how a diff is measured and when it is refused or split (markdown: https://ossavemu.github.io/agent-review/index.md)
+3. [Flows: Deterministic checks](https://ossavemu.github.io/agent-review/#flows): complexity ratchet and screenshot evidence, decided by code (markdown: https://ossavemu.github.io/agent-review/index.md)
+4. [Flows: Follow-up & disputes](https://ossavemu.github.io/agent-review/#flows): what can close a finding and what cannot (markdown: https://ossavemu.github.io/agent-review/index.md)
+5. [Philosophy](https://ossavemu.github.io/agent-review/#philosophy): the seven rules behind every design choice (markdown: https://ossavemu.github.io/agent-review/index.md)
+6. [What it checks](https://ossavemu.github.io/agent-review/#criteria): criteria families: compliance, languages, infrastructure, business, refactor, UI (markdown: https://ossavemu.github.io/agent-review/index.md)
+7. [Numbers from a real trial](https://ossavemu.github.io/agent-review/#numbers): time and cost of a real review (markdown: https://ossavemu.github.io/agent-review/index.md)
+
+## Docs
+
+- [Full page, English (markdown)](https://ossavemu.github.io/agent-review/index.md): every section and every flow, diagrams described in text
+- [Página completa, español (markdown)](https://ossavemu.github.io/agent-review/es/index.md): todas las secciones y flujos, diagramas descritos en texto
+- [llms-full.txt](https://ossavemu.github.io/agent-review/llms-full.txt): both languages in one file
+
+## Optional
+
+- [HTML, English](https://ossavemu.github.io/agent-review/): the visual page with diagrams
+- [HTML, español](https://ossavemu.github.io/agent-review/es/): la página visual con diagramas
+- [Inspiration: the work after you open a PR](https://claude.dev/blog/the-work-after-you-open-a-pr/)

@@ -13,8 +13,10 @@ Run: python3 build.py   (stdlib only)
 import html
 import json
 import pathlib
+import re
 
 import content as C
+import md
 
 ROOT = pathlib.Path(__file__).resolve().parent
 BASE = C.BASE_URL.rstrip("/")
@@ -74,6 +76,9 @@ def head(lang, title, desc, path, alt_path):
 <link rel="icon" href="{BASE}/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{BASE}/assets/apple-touch-icon.png">
 <link rel="manifest" href="{BASE}/site.webmanifest">
+<link rel="alternate" type="text/markdown" href="{BASE}{'/index.md' if lang == 'en' else '/es/index.md'}" title="Markdown version for LLMs">
+<link rel="alternate" type="text/plain" href="{BASE}/llms.txt" title="llms.txt: reading route for language models">
+<meta name="llms" content="{BASE}/llms.txt">
 <meta property="og:type" content="article">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
@@ -164,6 +169,49 @@ def fragment(lang, slug, body):
 """
 
 
+def markdown(lang):
+    """The whole page, flows included, as one markdown document."""
+    t = C.T[lang]
+    secs = t["sections"]("")
+    flow_titles = dict(t["flows"])
+    parts = [f"# {html.unescape(t['h1'])}\n", f"> {md.convert(t['sub']).strip()}\n",
+             f"Canonical: {BASE}{t['path']} · {'Español' if lang == 'en' else 'English'}: "
+             f"{BASE}{C.T['es' if lang == 'en' else 'en']['path']}{'index.md' if lang == 'en' else '../index.md'}\n"]
+    for sid, h, body in secs:
+        parts.append(f"## {html.unescape(h)}\n\n{md.convert(body)}")
+        if sid in ("flows", "flujos"):
+            for slug, fbody in C.FLOWS[lang].items():
+                parts.append(f"### {flow_titles[slug]}\n\n" + re.sub(r"^### .*\n+", "", md.convert(fbody)))
+    return "\n".join(parts)
+
+
+def llms_txt():
+    en, es = C.T["en"], C.T["es"]
+    route = "\n".join(f"{i}. [{h}]({BASE}/#{sid}): {why} (markdown: {BASE}/index.md)" for i, (h, sid, why) in enumerate(C.LLM_ROUTE, 1))
+    return f"""# agent-review
+
+> {html.unescape(en['desc'])}
+
+A static, bilingual (English/Spanish) explainer of a pre-merge AI code review harness: how pull requests are triaged by size, which checks are deterministic, how investigator agents write yes/no probes that an independent decision model scores, how an adjudicator and a code gate turn them into a verdict, and how follow-ups and disputes work. It complements the post-PR process in [A practical guide to shipping with Claude Code]({C.BLOG}). Independent personal project, not affiliated with Anthropic.
+
+## Reading route (fastest path to understand it)
+
+{route}
+
+## Docs
+
+- [Full page, English (markdown)]({BASE}/index.md): every section and every flow, diagrams described in text
+- [Página completa, español (markdown)]({BASE}/es/index.md): todas las secciones y flujos, diagramas descritos en texto
+- [llms-full.txt]({BASE}/llms-full.txt): both languages in one file
+
+## Optional
+
+- [HTML, English]({BASE}/): the visual page with diagrams
+- [HTML, español]({BASE}/es/): la página visual con diagramas
+- [Inspiration: the work after you open a PR]({C.BLOG})
+"""
+
+
 def write(rel, text):
     p = ROOT / rel
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -181,6 +229,11 @@ def main():
     for lang in ("en", "es"):
         for slug, body in C.FLOWS[lang].items():
             write(f"{C.T[lang]['flow_dir']}/{slug}.html", fragment(lang, slug, body))
+    md_en, md_es = markdown("en"), markdown("es")
+    write("index.md", md_en)
+    write("es/index.md", md_es)
+    write("llms.txt", llms_txt())
+    write("llms-full.txt", md_en + "\n\n---\n\n" + md_es)
     write("sitemap.xml", f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url><loc>{BASE}/</loc><lastmod>{C.PUBLISHED}</lastmod>
@@ -191,7 +244,7 @@ def main():
     <xhtml:link rel="alternate" hreflang="es" href="{BASE}/es/"/></url>
 </urlset>
 """)
-    write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /en/flows/\nDisallow: /es/flujos/\nSitemap: {BASE}/sitemap.xml\n")
+    write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /en/flows/\nDisallow: /es/flujos/\nSitemap: {BASE}/sitemap.xml\n# LLM reading route: {BASE}/llms.txt\n")
     write("site.webmanifest", json.dumps({
         "name": "agent-review", "short_name": "agent-review", "start_url": BASE + "/",
         "display": "browser", "background_color": "#faf9f5", "theme_color": "#141413",

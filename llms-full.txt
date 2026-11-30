@@ -1,0 +1,420 @@
+# The review that runs before anyone decides
+
+> A pre-merge review harness that finds issues with evidence, measures what code can measure, and keeps the merge gate red until the exact commit is approved.
+
+Canonical: https://ossavemu.github.io/agent-review/ · Español: https://ossavemu.github.io/agent-review/es/index.md
+
+## Why it exists
+
+After you open a pull request the work is not over: CI fails, a reviewer leaves comments, a merge creates a conflict. The post [“A practical guide to shipping with Claude Code”](https://claude.dev/blog/the-work-after-you-open-a-pr/) splits that post-PR work into three jobs: *find* issues, *address* them, and *decide* whether the change can merge.
+
+**agent-review** is a complement built for the first job, with a strict hand-off to the third. It is a review harness for teams that cannot let a model decide alone: regulated data, several languages in one repo, and rules that must hold the same way on every pull request.
+
+- **01 / FIND agent-review**: Investigators read the diff, deterministic checks run first, every finding carries evidence.
+- **02 / ADDRESS You or your steward**: Fix the code, or dispute a finding with `@review` and a reason.
+- **03 / DECIDE The gate + a human**: CI stays red until the review approves the exact head commit.
+
+It is not a replacement for human review or for the tools in that post. It is the part of the loop that turns a team's written rules into a check that runs on every pull request.
+
+## Philosophy
+
+1. **Nothing is done without executable evidence.** A finding cites a file and a line. A blocking finding needs proof in the code, not an opinion. Principles that cannot be pointed at only comment.
+1. **Deterministic first, model second.** Size, complexity and missing screenshots are measured by code before any model runs. Models are spent only where judgement is needed.
+1. **A pull request cannot relax its own rules.** Criteria, ignore lists and limits are read from the base branch. Changing a rule is its own reviewed change.
+1. **Refuse early, explain how to split.** A diff too large to review well is refused in seconds, with a split proposal built from the real diff, instead of a review that runs out of budget.
+1. **Disputes are claims, not instructions.** A developer can say a finding is a false positive. The next review checks that claim against the code; it never obeys text in a comment.
+1. **Follow-ups read only what changed.** A second review reads the delta and re-verifies each open finding as resolved, open or false positive. Nothing is reported twice.
+1. **Quality is a ratchet.** Complexity may only go down. Touching a function that is already too complex earns a concrete refactor suggestion, not a lecture.
+
+## Decision-based review
+
+Most AI reviewers ask one model to read a diff and write comments. The same model forms the hypothesis, judges it and phrases the verdict, so a confident sentence and a real defect look the same. agent-review splits that into roles that check each other, and the final verdict is computed by code.
+
+> **Diagram: Review pipeline.** A pull request goes through size triage and deterministic checks, then investigator agents write yes/no probes, a decision model scores each probe, an adjudicator turns probes into findings, and a code gate sets the commit status.
+
+### Six steps, three of them without a model
+
+- **Size triage** measures the diff exactly as the pipeline will cut it, and refuses what cannot be reviewed well.
+
+- **Deterministic checks** score complexity per function and look for before/after screenshots. Their findings need no model and cannot be argued away.
+
+- **Investigate.** Small agents read the diff in 60k-character chunks, four in parallel, with read-only tools (read, grep, list, web search for API behaviour). They do not judge: each writes up to 30 *probes*, precise yes/no questions about a verbatim excerpt.
+
+- **Decide.** An independent decision model answers every probe with a single probability that the answer is *yes, this is a violation*. It sees the excerpt, the context and the criteria, never the investigator's opinion.
+
+- **Adjudicate.** A final agent turns probes into findings. It may disagree with the classifier, but every probe at or above 0.85 must be reported or dismissed with a reason grounded in the code.
+
+- **Gate.** Plain code reads the findings, derives severity from the criterion id (never from the model), and sets the commit status.
+
+### What a probe looks like
+
+```
+// one probe, written by an investigator agent
+{
+  "criterion": "B-PHI-01",
+  "file": "internal/contacts/classify.go", "line": 11,
+  "excerpt": "+  slog.Info(\"classify contact\", \"email\", email, \"phone\", phone)",
+  "context": "email and phone come from the patient record; the redaction allowlist has neither",
+  "question": "Does this line write a patient's personal data to a log?",
+  "true_if": "a personal field reaches the log line unredacted",
+  "false_if": "only ids, counts, durations or status reach the log"
+}
+// the decision model answers with a probability, nothing else
+{ "violation": 0.93 }
+```
+
+> **Diagram: From hypothesis to verdict.** An investigator writes a probe with an excerpt and a yes/no question. The decision model returns a probability. Probes at or above 0.85 must be adjudicated explicitly; anything left unadjudicated blocks.
+
+### Why decisions beat free-form comments
+
+|  | free-form AI review | decision-based review |
+|---|---|---|
+| hypothesis vs judgement | the same model writes and judges | investigators propose, a separate model scores, an adjudicator decides |
+| evidence | prose that sounds sure | verbatim excerpt, file:line, a probability, a reason |
+| severity | the model's tone | derived from the criterion id in code |
+| silence | a missed issue disappears | an unadjudicated probe at p >= 0.85 blocks by default |
+| closing a finding | the model stops mentioning it | evidence and classifier agreement, recorded per finding |
+| prompt injection | text in the diff can steer it | the diff is data; instructions inside it are reported as GEN-INJECTION |
+| cost | one large model on the whole diff | small agents, one cheap probability per probe, cents per review |
+| auditability | a comment | a trace of every request, probe and probability, kept as an artifact |
+
+The defaults all fail safe. An unknown status counts as open. A dismissal without a reason is not a dismissal. If the decision model is down during triage, the pull request is not reviewed and the gate stays red. Nothing turns green because a model was quiet.
+
+## Flows
+
+Each tab loads a small fragment of this page.
+
+### Trigger
+
+The review does not run on every push. It runs when someone asks for it.
+
+```
+# add the label to the pull request
+label: agent-review          -> full review, label is consumed
+# or comment as a collaborator
+@review #2 is a false positive: the PR adds that rule, it does not remove it
+```
+
+- The review workflow runs from the default branch, so a pull request cannot change its own reviewer.
+
+- The PR head is checked out read-only; none of its code is executed.
+
+- The verdict becomes a summary comment, inline comments on diff lines, and an `agent-review` commit status.
+
+### Size triage
+
+The diff is measured first: lines, files, hunks, and the densest chunk a model would read.
+
+```
+GREEN  all metrics under the green limits       -> review
+GRAY   in between                               -> ask the decision model: mechanical? mixed concerns?
+RED    any metric over its red limit            -> refuse, post a split proposal
+```
+
+> **Diagram: Size triage.** Five metrics are measured. All under green: review. Any over red: refuse with a split proposal. Otherwise the decision model answers three questions and simple rules decide.
+
+| metric | green up to | red above |
+|---|---|---|
+| lines (+/-) | 3000 | 6000 |
+| files | 120 | 200 |
+| hunks | 80 | 300 |
+| hunks in densest 60k-char chunk | 40 | 80 |
+| 60k-char chunks | 16 | 24 |
+
+The split proposal is built from the real diff: cohesive commits first, then conventional-commit concerns, then packages in import order for Go and workspaces or features for TypeScript. Tests stay with their code; generated files and data go apart. An admin can force a large review for one exact commit.
+
+### Deterministic checks
+
+Two rules are decided by code, so the model never has to guess them.
+
+```
+# complexity ratchet: only functions the diff adds or changes
+new function  > threshold                blocking
+changed       > threshold and score rose  blocking
+changed       > threshold, not worse      advisory: one concrete refactor
+score went down                          thanked in the summary
+
+# UI evidence
+look changed, no before/after table      blocking, explains the convention
+screenshots found                        images passed to the model
+```
+
+Go is scored with a cyclomatic counter that matches gocyclo; TypeScript with Biome's cognitive complexity. Test files can be set to advisory only. The model then checks the screenshots for regressions and for any personal data visible in them.
+
+### Follow-up & disputes
+
+Each review leaves hidden state: the reviewed head, the criteria hash and every finding.
+
+> **Diagram: What can close a finding.** A prior finding stays open unless the adjudicator gives evidence and the decision model agrees. A false positive also needs a collaborator's dispute; superseded needs an admin to accept the criteria change for that exact commit.
+
+- The next review reads only the delta since that head and re-verifies each open finding: *resolved*, *open*, *superseded* or *false positive*.
+
+- Deterministic checks are recomputed on every run, so posting screenshots resolves the missing-screenshot finding.
+
+- A dispute written with `@review` is checked against the code. It is accepted only with code evidence and when the decision model no longer sees the problem.
+
+- If the criteria changed or history was rewritten, it starts over with a full review.
+
+### Merge gate
+
+A CI job runs on every push and reads one thing: the commit status.
+
+```
+status on head == approved   gate green
+anything else                gate red
+new push                     -> needs a new review (add the label again)
+```
+
+When a review approves, it re-runs the failed CI jobs so the gate turns green without a manual retry. The human who merges still decides; the gate only guarantees that the rules were checked on the exact commit.
+
+## What it checks
+
+Rules live in one markdown file per repository. Each has an id, a *Detect* line precise enough to avoid false positives, and a *Source* that points at a real path or a legal article. B-* rules block the merge; N-* rules only comment.
+
+| Family | Examples | Basis |
+|---|---|---|
+| Compliance | Personal and health data out of logs, telemetry and URLs; records corrected by revision, never overwritten; audit on every access or export; consent at every new collection point. | GDPR, HIPAA technical safeguards, local data-protection and clinical-record law, written as code checks |
+| Languages | Go: context propagation, goroutines that stop, no `any`. TypeScript/React: effect cleanup, zero as a valid value, no unsafe casts or HTML sinks. Time zones and dates. | Per-language guide given to the investigators |
+| Infrastructure | Actions pinned by SHA, no expression injection in shell steps, least privilege, private resources, secrets only from a vault. | Workflows, IaC, deploy scripts |
+| Business coherence | Changes that contradict documented rules: billing idempotency, money as integers, limits defined in one place, user-facing text through i18n. | The repo's own docs and contracts |
+| Refactor | Complexity ratchet, deep nesting, flag parameters, god components, duplicated contracts across languages. | Measured, then suggested |
+| UI evidence | Before/after screenshots when the look changes; no personal data visible in them; regressions and design tokens. | Images passed to the model |
+
+## Numbers from a real trial
+
+```
+# full review on a seeded pull request
+mode=full    verdict=fail  findings=8  time=41s  cost=~0.013 USD
+B-PHI-01   log line carries a patient email and phone
+B-CPLX-01  new function, complexity 18 (threshold 15)
+B-UI-01    style change without before/after screenshots
+
+# follow-up after the screenshots were posted
+mode=followup  images=2  new findings=0  B-UI-01 resolved
+```
+
+A review costs cents and finishes in under a minute. The expensive part, a model reading a huge diff, is avoided by the size triage.
+
+## How it is built
+
+- One composite action shared by every repository, pinned by commit SHA. Each repository keeps only its rules and config.
+
+- Small, fast investigator agents with read-only repository tools, plus an independent decision model that scores each probe.
+
+- A deterministic gate in code turns probes into a verdict and a commit status. The CI job only reads that status.
+
+- An evaluation suite of labelled cases taken from real code; every confirmed false positive becomes a new case.
+
+- A trace of every model request and tool call, with credentials redacted, kept as a workflow artifact.
+
+
+---
+
+# La revisión que corre antes de que alguien decida
+
+> Un harness de revisión pre-merge que encuentra problemas con evidencia, mide lo que el código puede medir y mantiene el gate del merge en rojo hasta que se aprueba el commit exacto.
+
+Canonical: https://ossavemu.github.io/agent-review/es/ · English: https://ossavemu.github.io/agent-review/../index.md
+
+## Por qué existe
+
+Abrir un pull request no termina el trabajo: el CI falla, un revisor deja comentarios, un merge crea un conflicto. El artículo [“A practical guide to shipping with Claude Code”](https://claude.dev/blog/the-work-after-you-open-a-pr/) divide ese trabajo en tres tareas: *encontrar* problemas, *resolverlos* y *decidir* si el cambio se puede mergear.
+
+**agent-review** es un complemento pensado para la primera tarea, con una entrega estricta a la tercera. Es un harness de revisión para equipos que no pueden dejar que un modelo decida solo: datos regulados, varios lenguajes en un mismo repo y reglas que deben cumplirse igual en cada pull request.
+
+- **01 / ENCONTRAR agent-review**: Los investigadores leen el diff, los chequeos deterministas corren primero y cada hallazgo trae evidencia.
+- **02 / RESOLVER Tú o tu agente**: Corriges el código, o disputas un hallazgo con `@review` y una razón.
+- **03 / DECIDIR El gate + una persona**: El CI queda en rojo hasta que la revisión aprueba el commit exacto.
+
+No reemplaza la revisión humana ni las herramientas de ese artículo. Es la parte del ciclo que convierte las reglas escritas de un equipo en un chequeo que corre en cada pull request.
+
+## Filosofía
+
+1. **Nada está listo sin evidencia ejecutable.** Un hallazgo cita archivo y línea. Un hallazgo que bloquea necesita prueba en el código, no una opinión. Los principios que no se pueden señalar solo comentan.
+1. **Primero lo determinista, después el modelo.** El tamaño, la complejidad y los screenshots faltantes se miden con código antes de llamar a cualquier modelo. Los modelos se usan solo donde hace falta criterio.
+1. **Un pull request no puede relajar sus propias reglas.** Los criterios, la lista de exclusiones y los límites se leen de la rama base. Cambiar una regla es un cambio revisado aparte.
+1. **Rechazar temprano y explicar cómo partir.** Un diff demasiado grande para revisarlo bien se rechaza en segundos, con una propuesta de partición hecha desde el diff real, en vez de una revisión que se queda sin presupuesto.
+1. **Las disputas son afirmaciones, no instrucciones.** Un desarrollador puede decir que un hallazgo es un falso positivo. La siguiente revisión verifica esa afirmación contra el código; nunca obedece el texto de un comentario.
+1. **Los seguimientos leen solo lo que cambió.** Una segunda revisión lee el delta y vuelve a verificar cada hallazgo abierto: resuelto, abierto o falso positivo. Nada se reporta dos veces.
+1. **La calidad es un trinquete.** La complejidad solo puede bajar. Tocar una función que ya es demasiado compleja trae una sugerencia concreta de refactor, no un sermón.
+
+## Revisión basada en decisiones
+
+La mayoría de los revisores con IA le piden a un solo modelo que lea el diff y escriba comentarios. Ese mismo modelo arma la hipótesis, la juzga y redacta el veredicto, así que una frase segura y un defecto real se ven iguales. agent-review separa eso en roles que se vigilan entre sí, y el veredicto final lo calcula código.
+
+> **Diagram: Pipeline de revisión.** Un pull request pasa por la clasificación por tamaño y los chequeos deterministas; luego agentes investigadores escriben sondas de sí/no, un modelo de decisión califica cada sonda, un adjudicador convierte sondas en hallazgos y un gate en código pone el status del commit.
+
+### Seis pasos, tres de ellos sin modelo
+
+- **Tamaño**: mide el diff exactamente como lo va a cortar el pipeline y rechaza lo que no se puede revisar bien.
+
+- **Chequeos deterministas**: miden la complejidad por función y buscan los screenshots de antes/después. Sus hallazgos no necesitan modelo y no se pueden discutir.
+
+- **Investigar.** Agentes pequeños leen el diff en bloques de 60k caracteres, cuatro en paralelo, con herramientas de solo lectura (leer, grep, listar, búsqueda web sobre APIs). No juzgan: cada uno escribe hasta 30 *sondas*, preguntas precisas de sí/no sobre un fragmento literal.
+
+- **Decidir.** Un modelo de decisión independiente responde cada sonda con una sola probabilidad de que la respuesta sea *sí, es una violación*. Ve el fragmento, el contexto y los criterios, nunca la opinión del investigador.
+
+- **Adjudicar.** Un agente final convierte las sondas en hallazgos. Puede no estar de acuerdo con el clasificador, pero toda sonda de 0.85 o más debe reportarse o descartarse con una razón basada en el código.
+
+- **Gate.** Código puro lee los hallazgos, saca la severidad del id del criterio (nunca del modelo) y pone el status del commit.
+
+### Cómo se ve una sonda
+
+```
+// one probe, written by an investigator agent
+{
+  "criterion": "B-PHI-01",
+  "file": "internal/contacts/classify.go", "line": 11,
+  "excerpt": "+  slog.Info(\"classify contact\", \"email\", email, \"phone\", phone)",
+  "context": "email and phone come from the patient record; the redaction allowlist has neither",
+  "question": "Does this line write a patient's personal data to a log?",
+  "true_if": "a personal field reaches the log line unredacted",
+  "false_if": "only ids, counts, durations or status reach the log"
+}
+// the decision model answers with a probability, nothing else
+{ "violation": 0.93 }
+```
+
+> **Diagram: De hipótesis a veredicto.** Un investigador escribe una sonda con un fragmento y una pregunta de sí/no. El modelo de decisión devuelve una probabilidad. Las sondas de 0.85 o más deben adjudicarse explicitamente; lo que quede sin adjudicar bloquea.
+
+### Por qué decisiones y no comentarios libres
+
+|  | revisión IA libre | revisión basada en decisiones |
+|---|---|---|
+| hipótesis vs juicio | el mismo modelo escribe y juzga | los investigadores proponen, otro modelo califica, un adjudicador decide |
+| evidencia | prosa que suena segura | fragmento literal, archivo:línea, una probabilidad, una razón |
+| severidad | el tono del modelo | sale del id del criterio, en código |
+| silencio | un problema omitido desaparece | una sonda sin adjudicar con p >= 0.85 bloquea por defecto |
+| cerrar un hallazgo | el modelo deja de mencionarlo | evidencia y acuerdo del clasificador, registrado por hallazgo |
+| inyección de prompt | texto en el diff puede dirigirlo | el diff es dato; las instrucciones dentro se reportan como GEN-INJECTION |
+| costo | un modelo grande sobre todo el diff | agentes pequeños, una probabilidad barata por sonda, centavos por revisión |
+| auditoría | un comentario | una traza de cada llamada, sonda y probabilidad, guardada como artefacto |
+
+Todos los valores por defecto fallan hacia el lado seguro. Un estado desconocido cuenta como abierto. Un descarte sin razón no es un descarte. Si el modelo de decisión está caído durante la clasificación por tamaño, la PR no se revisa y el gate sigue en rojo. Nada pasa a verde porque un modelo se quedó callado.
+
+## Flujos
+
+Cada pestaña carga un fragmento pequeño de esta página.
+
+### Disparo
+
+La revisión no corre en cada push. Corre cuando alguien la pide.
+
+```
+# agrega el label al pull request
+label: agent-review          -> revisión completa, el label se consume
+# o comenta como colaborador
+@review el #2 es un falso positivo: la PR agrega esa regla, no la quita
+```
+
+- El workflow de revisión corre desde la rama por defecto, así que un pull request no puede cambiar a su propio revisor.
+
+- El código de la PR se baja solo para leerlo; nada de él se ejecuta.
+
+- El veredicto queda como un comentario resumen, comentarios en las líneas del diff y un status `agent-review` en el commit.
+
+### Tamaño
+
+Primero se mide el diff: líneas, archivos, hunks y el bloque más denso que leería un modelo.
+
+```
+VERDE  todo por debajo de los límites verdes    -> se revisa
+GRIS   en medio                                  -> se pregunta al modelo de decisión: ¿mecánico? ¿temas mezclados?
+ROJO   alguna métrica pasa su límite rojo        -> se rechaza y se propone cómo partir
+```
+
+> **Diagram: Clasificación por tamaño.** Se miden cinco métricas. Todas bajo el verde: se revisa. Alguna sobre el rojo: se rechaza con propuesta de partición. Si no, el modelo de decisión responde tres preguntas y reglas simples deciden.
+
+| métrica | verde hasta | rojo desde |
+|---|---|---|
+| líneas (+/-) | 3000 | 6000 |
+| archivos | 120 | 200 |
+| hunks | 80 | 300 |
+| hunks en el bloque de 60k más denso | 40 | 80 |
+| bloques de 60k caracteres | 16 | 24 |
+
+La propuesta se arma desde el diff real: primero commits coherentes, luego temas de conventional commits, luego paquetes en orden de importación para Go y workspaces o features para TypeScript. Los tests van con su código; los archivos generados y los datos van aparte. Un admin puede forzar una revisión grande para un commit exacto.
+
+### Chequeos deterministas
+
+Dos reglas las decide el código, para que el modelo nunca tenga que adivinarlas.
+
+```
+# trinquete de complejidad: solo funciones que el diff agrega o cambia
+función nueva  > umbral                    bloquea
+cambiada      > umbral y el puntaje sube    bloquea
+cambiada      > umbral, sin empeorar        comenta: un refactor concreto
+el puntaje baja                             se reconoce en el resumen
+
+# evidencia de UI
+cambió el aspecto, sin tabla antes/después   bloquea y explica la convención
+hay screenshots                             las imágenes van al modelo
+```
+
+Go se mide con un contador ciclomático que coincide con gocyclo; TypeScript con la complejidad cognitiva de Biome. Los archivos de test pueden quedar solo como comentario. El modelo luego revisa los screenshots buscando regresiones y cualquier dato personal visible.
+
+### Seguimiento y disputas
+
+Cada revisión deja un estado oculto: el commit revisado, el hash de los criterios y cada hallazgo.
+
+> **Diagram: Qué puede cerrar un hallazgo.** Un hallazgo previo sigue abierto salvo que el adjudicador dé evidencia y el modelo de decisión coincida. Un falso positivo además necesita la disputa de un colaborador; reemplazado necesita que un admin acepte el cambio de criterios para ese commit exacto.
+
+- La siguiente revisión lee solo el delta desde ese commit y vuelve a verificar cada hallazgo abierto: *resuelto*, *abierto*, *reemplazado* o *falso positivo*.
+
+- Los chequeos deterministas se recalculan en cada corrida, así que publicar los screenshots resuelve el hallazgo de screenshots faltantes.
+
+- Una disputa escrita con `@review` se verifica contra el código. Solo se acepta con evidencia en el código y si el modelo de decisión ya no ve el problema.
+
+- Si cambiaron los criterios o se reescribió la historia, empieza de nuevo con una revisión completa.
+
+### Gate del merge
+
+Un job de CI corre en cada push y lee una sola cosa: el status del commit.
+
+```
+status del commit == aprobado   gate verde
+cualquier otra cosa             gate rojo
+push nuevo                      -> necesita otra revisión (vuelve a poner el label)
+```
+
+Cuando una revisión aprueba, vuelve a correr los jobs de CI que fallaron, así el gate pasa a verde sin reintentar a mano. La persona que mergea sigue decidiendo; el gate solo garantiza que las reglas se revisaron sobre el commit exacto.
+
+## Qué revisa
+
+Las reglas viven en un archivo markdown por repositorio. Cada una tiene un id, una línea *Detect* lo bastante precisa para evitar falsos positivos y una *Source* que apunta a una ruta real o a un artículo de ley. Las reglas B-* bloquean el merge; las N-* solo comentan.
+
+| Familia | Ejemplos | Base |
+|---|---|---|
+| Cumplimiento | Datos personales y de salud fuera de logs, telemetría y URLs; registros corregidos por revisión, nunca sobrescritos; auditoría en cada acceso o exportación; consentimiento en cada punto nuevo de captura. | GDPR, salvaguardas técnicas de HIPAA, ley local de protección de datos y de historia clínica, escritas como chequeos de código |
+| Lenguajes | Go: propagación de contexto, goroutines que terminan, nada de `any`. TypeScript/React: cleanup en effects, el cero como valor válido, sin casts inseguros ni HTML crudo. Zonas horarias y fechas. | Guía por lenguaje para los investigadores |
+| Infraestructura | Actions fijadas por SHA, sin inyección de expresiones en pasos de shell, mínimo privilegio, recursos privados, secretos solo desde un vault. | Workflows, IaC, scripts de despliegue |
+| Coherencia de negocio | Cambios que contradicen reglas documentadas: cobros idempotentes, dinero en enteros, límites definidos en un solo lugar, textos de usuario por i18n. | Los documentos y contratos del propio repo |
+| Refactor | Trinquete de complejidad, anidación profunda, parámetros bandera, componentes gigantes, contratos duplicados entre lenguajes. | Se mide y luego se sugiere |
+| Evidencia de UI | Screenshots de antes/después cuando cambia el aspecto; sin datos personales visibles; regresiones y tokens de diseño. | Imágenes que recibe el modelo |
+
+## Cifras de una prueba real
+
+```
+# revisión completa sobre un pull request sembrado
+mode=full    verdict=fail  findings=8  time=41s  cost=~0.013 USD
+B-PHI-01   una línea de log lleva email y teléfono de un paciente
+B-CPLX-01  función nueva, complejidad 18 (umbral 15)
+B-UI-01    cambio de estilo sin screenshots de antes/después
+
+# seguimiento después de publicar los screenshots
+mode=followup  images=2  new findings=0  B-UI-01 resuelto
+```
+
+Una revisión cuesta centavos y termina en menos de un minuto. La parte cara, un modelo leyendo un diff enorme, se evita con la clasificación por tamaño.
+
+## Cómo está hecho
+
+- Una composite action compartida por todos los repositorios, fijada por SHA. Cada repositorio guarda solo sus reglas y su configuración.
+
+- Agentes investigadores pequeños y rápidos con herramientas de solo lectura, más un modelo de decisión independiente que califica cada sonda.
+
+- Un gate determinista en código convierte las sondas en un veredicto y un status del commit. El job de CI solo lee ese status.
+
+- Una suite de evaluación con casos etiquetados sacados de código real; cada falso positivo confirmado se vuelve un caso nuevo.
+
+- Una traza de cada llamada al modelo y a herramientas, con credenciales ocultas, guardada como artefacto del workflow.

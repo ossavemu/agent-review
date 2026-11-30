@@ -2,11 +2,24 @@
 
 import os
 
+import diagrams as D
+
 BASE_URL = os.environ.get("SITE_BASE", "https://ossavemu.github.io/agent-review")
 AUTHOR = "Oscar Velez"
 AUTHOR_URL = "https://github.com/ossavemu"
 PUBLISHED = "2026-11-30"
 BLOG = "https://claude.dev/blog/the-work-after-you-open-a-pr/"
+
+# Order an LLM (or a hurried human) should read the page in, with why.
+LLM_ROUTE = [
+    ("Decision-based review", "decisions", "the core idea: probes, probabilities, adjudication, a code gate"),
+    ("Flows: Size triage", "flows", "how a diff is measured and when it is refused or split"),
+    ("Flows: Deterministic checks", "flows", "complexity ratchet and screenshot evidence, decided by code"),
+    ("Flows: Follow-up & disputes", "flows", "what can close a finding and what cannot"),
+    ("Philosophy", "philosophy", "the seven rules behind every design choice"),
+    ("What it checks", "criteria", "criteria families: compliance, languages, infrastructure, business, refactor, UI"),
+    ("Numbers from a real trial", "numbers", "time and cost of a real review"),
+]
 
 
 def _stages(labels):
@@ -27,6 +40,38 @@ def _families(rows, head):
     body = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in rows)
     return (f'<div class="table-wrap"><table class="data"><thead><tr><th>{head[0]}</th><th>{head[1]}</th>'
             f'<th>{head[2]}</th></tr></thead><tbody>{body}</tbody></table></div>')
+
+
+PROBE_EXAMPLE = r"""<pre class="term"><span class="c">// one probe, written by an investigator agent</span>
+{
+  "criterion": "B-PHI-01",
+  "file": "internal/contacts/classify.go", "line": 11,
+  "excerpt": "+  slog.Info(\"classify contact\", \"email\", email, \"phone\", phone)",
+  "context": "email and phone come from the patient record; the redaction allowlist has neither",
+  "question": "Does this line write a patient's personal data to a log?",
+  "true_if": "a personal field reaches the log line unredacted",
+  "false_if": "only ids, counts, durations or status reach the log"
+}
+<span class="c">// the decision model answers with a probability, nothing else</span>
+{ "violation": <span class="a">0.93</span> }</pre>"""
+
+
+THRESH_ROWS = [("lines (+/-)", "3000", "6000"), ("files", "120", "200"), ("hunks", "80", "300"),
+               ("hunks in densest 60k-char chunk", "40", "80"), ("60k-char chunks", "16", "24")]
+THRESH_ROWS_ES = [("líneas (+/-)", "3000", "6000"), ("archivos", "120", "200"), ("hunks", "80", "300"),
+                  ("hunks en el bloque de 60k más denso", "40", "80"), ("bloques de 60k caracteres", "16", "24")]
+
+
+def _thresh(rows, head):
+    body = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in rows)
+    return (f'<div class="table-wrap"><table class="data"><thead><tr><th>{head[0]}</th><th>{head[1]}</th>'
+            f'<th>{head[2]}</th></tr></thead><tbody>{body}</tbody></table></div>')
+
+
+def _cmp(rows, head):
+    body = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in rows)
+    return (f'<div class="table-wrap"><table class="data cmp"><thead><tr><th></th><th>{head[0]}</th>'
+            f'<th>{head[1]}</th></tr></thead><tbody>{body}</tbody></table></div>')
 
 
 # ---------------------------------------------------------------- English
@@ -63,6 +108,38 @@ part of the loop that turns a team's written rules into a check that runs on eve
             ("Quality is a ratchet.",
              "Complexity may only go down. Touching a function that is already too complex earns a concrete refactor suggestion, not a lecture."),
         ])),
+        ("decisions", "Decision-based review", f"""
+<p>Most AI reviewers ask one model to read a diff and write comments. The same model forms the hypothesis,
+judges it and phrases the verdict, so a confident sentence and a real defect look the same. agent-review
+splits that into roles that check each other, and the final verdict is computed by code.</p>
+{D.pipeline("en")}
+<h3>Six steps, three of them without a model</h3>
+<ul class="dash">
+<li><strong>Size triage</strong> measures the diff exactly as the pipeline will cut it, and refuses what cannot be reviewed well.</li>
+<li><strong>Deterministic checks</strong> score complexity per function and look for before/after screenshots. Their findings need no model and cannot be argued away.</li>
+<li><strong>Investigate.</strong> Small agents read the diff in 60k-character chunks, four in parallel, with read-only tools (read, grep, list, web search for API behaviour). They do not judge: each writes up to 30 <em>probes</em>, precise yes/no questions about a verbatim excerpt.</li>
+<li><strong>Decide.</strong> An independent decision model answers every probe with a single probability that the answer is <em>yes, this is a violation</em>. It sees the excerpt, the context and the criteria, never the investigator's opinion.</li>
+<li><strong>Adjudicate.</strong> A final agent turns probes into findings. It may disagree with the classifier, but every probe at or above 0.85 must be reported or dismissed with a reason grounded in the code.</li>
+<li><strong>Gate.</strong> Plain code reads the findings, derives severity from the criterion id (never from the model), and sets the commit status.</li>
+</ul>
+<h3>What a probe looks like</h3>
+{PROBE_EXAMPLE}
+{D.probe_flow("en")}
+<h3>Why decisions beat free-form comments</h3>
+{_cmp([
+    ("hypothesis vs judgement", "the same model writes and judges", "investigators propose, a separate model scores, an adjudicator decides"),
+    ("evidence", "prose that sounds sure", "verbatim excerpt, file:line, a probability, a reason"),
+    ("severity", "the model's tone", "derived from the criterion id in code"),
+    ("silence", "a missed issue disappears", "an unadjudicated probe at p >= 0.85 blocks by default"),
+    ("closing a finding", "the model stops mentioning it", "evidence and classifier agreement, recorded per finding"),
+    ("prompt injection", "text in the diff can steer it", "the diff is data; instructions inside it are reported as GEN-INJECTION"),
+    ("cost", "one large model on the whole diff", "small agents, one cheap probability per probe, cents per review"),
+    ("auditability", "a comment", "a trace of every request, probe and probability, kept as an artifact"),
+], ("free-form AI review", "decision-based review"))}
+<div class="callout"><p>The defaults all fail safe. An unknown status counts as open. A dismissal without a reason is not
+a dismissal. If the decision model is down during triage, the pull request is not reviewed and the gate stays red.
+Nothing turns green because a model was quiet.</p></div>
+"""),
         ("flows", "Flows", '<p class="lead">Each tab loads a small fragment of this page.</p>' + flows),
         ("criteria", "What it checks", f"""
 <p>Rules live in one markdown file per repository. Each has an id, a <em>Detect</em> line precise enough to
@@ -112,9 +189,9 @@ T = {
         "sub": "A pre-merge review harness that finds issues with evidence, measures what code can measure, and keeps the merge gate red until the exact commit is approved.",
         "meta": [("Author", AUTHOR), ("Category", "Code review"), ("Published", "Nov 30, 2026"),
                  ("Complements", f'<a href="{BLOG}">The work after you open a PR</a>')],
-        "nav": [("W", "why", "Why"), ("P", "philosophy", "Philosophy"), ("F", "flows", "Flows"), ("C", "criteria", "Checks")],
+        "nav": [("W", "why", "Why"), ("P", "philosophy", "Philosophy"), ("D", "decisions", "Decisions"), ("F", "flows", "Flows"), ("C", "criteria", "Checks")],
         "nav_label": "Sections",
-        "tree": [("why", "Why it exists"), ("philosophy", "Philosophy"), ("flows", "Flows"),
+        "tree": [("why", "Why it exists"), ("philosophy", "Philosophy"), ("decisions", "Decision-based review"), ("flows", "Flows"),
                  ("criteria", "What it checks"), ("numbers", "Real numbers"), ("design", "How it is built")],
         "tree_label": "On this page",
         "skip": "Skip to content",
@@ -123,7 +200,8 @@ T = {
         "sections": _sections_en,
         "footer": f'Independent personal project by <a href="{AUTHOR_URL}">{AUTHOR}</a>. Not affiliated with Anthropic. '
                   f'Inspired by <a href="{BLOG}">&ldquo;A practical guide to shipping with Claude Code&rdquo;</a>. '
-                  f'&middot; <a href="{BASE_URL}/es/" hreflang="es">Espa&ntilde;ol</a>',
+                  f'&middot; <a href="{BASE_URL}/es/" hreflang="es">Espa&ntilde;ol</a> '
+                  f'&middot; for LLMs: <a href="{BASE_URL}/llms.txt">llms.txt</a> / <a href="{BASE_URL}/index.md">markdown</a>',
     },
 }
 
@@ -162,6 +240,38 @@ del ciclo que convierte las reglas escritas de un equipo en un chequeo que corre
             ("La calidad es un trinquete.",
              "La complejidad solo puede bajar. Tocar una funci&oacute;n que ya es demasiado compleja trae una sugerencia concreta de refactor, no un serm&oacute;n."),
         ])),
+        ("decisiones", "Revisión basada en decisiones", f"""
+<p>La mayoría de los revisores con IA le piden a un solo modelo que lea el diff y escriba comentarios. Ese mismo
+modelo arma la hipótesis, la juzga y redacta el veredicto, así que una frase segura y un defecto real se ven
+iguales. agent-review separa eso en roles que se vigilan entre sí, y el veredicto final lo calcula código.</p>
+{D.pipeline("es")}
+<h3>Seis pasos, tres de ellos sin modelo</h3>
+<ul class="dash">
+<li><strong>Tamaño</strong>: mide el diff exactamente como lo va a cortar el pipeline y rechaza lo que no se puede revisar bien.</li>
+<li><strong>Chequeos deterministas</strong>: miden la complejidad por función y buscan los screenshots de antes/después. Sus hallazgos no necesitan modelo y no se pueden discutir.</li>
+<li><strong>Investigar.</strong> Agentes pequeños leen el diff en bloques de 60k caracteres, cuatro en paralelo, con herramientas de solo lectura (leer, grep, listar, búsqueda web sobre APIs). No juzgan: cada uno escribe hasta 30 <em>sondas</em>, preguntas precisas de sí/no sobre un fragmento literal.</li>
+<li><strong>Decidir.</strong> Un modelo de decisión independiente responde cada sonda con una sola probabilidad de que la respuesta sea <em>sí, es una violación</em>. Ve el fragmento, el contexto y los criterios, nunca la opinión del investigador.</li>
+<li><strong>Adjudicar.</strong> Un agente final convierte las sondas en hallazgos. Puede no estar de acuerdo con el clasificador, pero toda sonda de 0.85 o más debe reportarse o descartarse con una razón basada en el código.</li>
+<li><strong>Gate.</strong> Código puro lee los hallazgos, saca la severidad del id del criterio (nunca del modelo) y pone el status del commit.</li>
+</ul>
+<h3>Cómo se ve una sonda</h3>
+{PROBE_EXAMPLE}
+{D.probe_flow("es")}
+<h3>Por qué decisiones y no comentarios libres</h3>
+{_cmp([
+    ("hipótesis vs juicio", "el mismo modelo escribe y juzga", "los investigadores proponen, otro modelo califica, un adjudicador decide"),
+    ("evidencia", "prosa que suena segura", "fragmento literal, archivo:línea, una probabilidad, una razón"),
+    ("severidad", "el tono del modelo", "sale del id del criterio, en código"),
+    ("silencio", "un problema omitido desaparece", "una sonda sin adjudicar con p >= 0.85 bloquea por defecto"),
+    ("cerrar un hallazgo", "el modelo deja de mencionarlo", "evidencia y acuerdo del clasificador, registrado por hallazgo"),
+    ("inyección de prompt", "texto en el diff puede dirigirlo", "el diff es dato; las instrucciones dentro se reportan como GEN-INJECTION"),
+    ("costo", "un modelo grande sobre todo el diff", "agentes pequeños, una probabilidad barata por sonda, centavos por revisión"),
+    ("auditoría", "un comentario", "una traza de cada llamada, sonda y probabilidad, guardada como artefacto"),
+], ("revisión IA libre", "revisión basada en decisiones"))}
+<div class="callout"><p>Todos los valores por defecto fallan hacia el lado seguro. Un estado desconocido cuenta como abierto.
+Un descarte sin razón no es un descarte. Si el modelo de decisión está caído durante la clasificación por tamaño, la PR
+no se revisa y el gate sigue en rojo. Nada pasa a verde porque un modelo se quedó callado.</p></div>
+"""),
         ("flujos", "Flujos", '<p class="lead">Cada pesta&ntilde;a carga un fragmento peque&ntilde;o de esta p&aacute;gina.</p>' + flows),
         ("criterios", "Qu&eacute; revisa", f"""
 <p>Las reglas viven en un archivo markdown por repositorio. Cada una tiene un id, una l&iacute;nea <em>Detect</em>
@@ -210,9 +320,9 @@ T["es"] = {
     "sub": "Un harness de revisión pre-merge que encuentra problemas con evidencia, mide lo que el código puede medir y mantiene el gate del merge en rojo hasta que se aprueba el commit exacto.",
     "meta": [("Autor", AUTHOR), ("Categoría", "Revisión de código"), ("Publicado", "30 nov 2026"),
              ("Complementa", f'<a href="{BLOG}">The work after you open a PR</a>')],
-    "nav": [("P", "por-que", "Por qué"), ("F", "filosofia", "Filosofía"), ("L", "flujos", "Flujos"), ("C", "criterios", "Qué revisa")],
+    "nav": [("P", "por-que", "Por qué"), ("F", "filosofia", "Filosofía"), ("D", "decisiones", "Decisiones"), ("L", "flujos", "Flujos"), ("C", "criterios", "Qué revisa")],
     "nav_label": "Secciones",
-    "tree": [("por-que", "Por qué existe"), ("filosofia", "Filosofía"), ("flujos", "Flujos"),
+    "tree": [("por-que", "Por qué existe"), ("filosofia", "Filosofía"), ("decisiones", "Revisión por decisiones"), ("flujos", "Flujos"),
              ("criterios", "Qué revisa"), ("cifras", "Cifras reales"), ("diseno", "Cómo está hecho")],
     "tree_label": "En esta página",
     "skip": "Saltar al contenido",
@@ -221,7 +331,8 @@ T["es"] = {
     "sections": _sections_es,
     "footer": f'Proyecto personal e independiente de <a href="{AUTHOR_URL}">{AUTHOR}</a>. Sin afiliación con Anthropic. '
               f'Inspirado en <a href="{BLOG}">&ldquo;A practical guide to shipping with Claude Code&rdquo;</a>. '
-              f'&middot; <a href="{BASE_URL}/" hreflang="en">English</a>',
+              f'&middot; <a href="{BASE_URL}/" hreflang="en">English</a> '
+              f'&middot; para LLMs: <a href="{BASE_URL}/llms.txt">llms.txt</a> / <a href="{BASE_URL}/es/index.md">markdown</a>',
 }
 
 
@@ -243,6 +354,7 @@ label: agent-review          <span class="c">-> full review, label is consumed</
 <pre class="term">GREEN  all metrics under the green limits       <span class="c">-> review</span>
 GRAY   in between                               <span class="c">-> ask the decision model: mechanical? mixed concerns?</span>
 RED    any metric over its red limit            <span class="c">-> refuse, post a split proposal</span></pre>
+""" + D.triage("en") + _thresh(THRESH_ROWS, ("metric", "green up to", "red above")) + """
 <p>The split proposal is built from the real diff: cohesive commits first, then conventional-commit concerns,
 then packages in import order for Go and workspaces or features for TypeScript. Tests stay with their code;
 generated files and data go apart. An admin can force a large review for one exact commit.</p>""",
@@ -262,6 +374,7 @@ Test files can be set to advisory only. The model then checks the screenshots fo
 personal data visible in them.</p>""",
         "followup": """<h3>Follow-ups and disputes</h3>
 <p class="lead">Each review leaves hidden state: the reviewed head, the criteria hash and every finding.</p>
+""" + D.followup("en") + """
 <ul class="dash"><li>The next review reads only the delta since that head and re-verifies each open finding: <em>resolved</em>, <em>open</em>, <em>superseded</em> or <em>false positive</em>.</li>
 <li>Deterministic checks are recomputed on every run, so posting screenshots resolves the missing-screenshot finding.</li>
 <li>A dispute written with <code>@review</code> is checked against the code. It is accepted only with code evidence and when the decision model no longer sees the problem.</li>
@@ -289,6 +402,7 @@ label: agent-review          <span class="c">-> revisi&oacute;n completa, el lab
 <pre class="term">VERDE  todo por debajo de los l&iacute;mites verdes    <span class="c">-> se revisa</span>
 GRIS   en medio                                  <span class="c">-> se pregunta al modelo de decisi&oacute;n: &iquest;mec&aacute;nico? &iquest;temas mezclados?</span>
 ROJO   alguna m&eacute;trica pasa su l&iacute;mite rojo        <span class="c">-> se rechaza y se propone c&oacute;mo partir</span></pre>
+""" + D.triage("es") + _thresh(THRESH_ROWS_ES, ("métrica", "verde hasta", "rojo desde")) + """
 <p>La propuesta se arma desde el diff real: primero commits coherentes, luego temas de conventional commits,
 luego paquetes en orden de importaci&oacute;n para Go y workspaces o features para TypeScript. Los tests van con
 su c&oacute;digo; los archivos generados y los datos van aparte. Un admin puede forzar una revisi&oacute;n grande para
@@ -309,6 +423,7 @@ de Biome. Los archivos de test pueden quedar solo como comentario. El modelo lue
 buscando regresiones y cualquier dato personal visible.</p>""",
         "seguimiento": """<h3>Seguimientos y disputas</h3>
 <p class="lead">Cada revisi&oacute;n deja un estado oculto: el commit revisado, el hash de los criterios y cada hallazgo.</p>
+""" + D.followup("es") + """
 <ul class="dash"><li>La siguiente revisi&oacute;n lee solo el delta desde ese commit y vuelve a verificar cada hallazgo abierto: <em>resuelto</em>, <em>abierto</em>, <em>reemplazado</em> o <em>falso positivo</em>.</li>
 <li>Los chequeos deterministas se recalculan en cada corrida, as&iacute; que publicar los screenshots resuelve el hallazgo de screenshots faltantes.</li>
 <li>Una disputa escrita con <code>@review</code> se verifica contra el c&oacute;digo. Solo se acepta con evidencia en el c&oacute;digo y si el modelo de decisi&oacute;n ya no ve el problema.</li>

@@ -175,3 +175,27 @@ footer.foot a { color: var(--ink-2); }
   .nav { gap: .9rem; margin-left: 0; }
   .tree { display: none; }
 }
+
+/* ---------- diagrams (inline SVG) ---------- */
+figure.dg { margin: 1.5rem 0; overflow-x: auto; border: 1px solid var(--line-soft); background: var(--bg-raised); border-radius: 4px; padding: .75rem; }
+figure.dg svg { display: block; width: 100%; min-width: var(--minw, 600px); height: auto; }
+.dg-box { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+.dg-ink { fill: var(--bg-panel); stroke: var(--ink-3); }
+.dg-hl { fill: var(--bg); stroke: var(--accent); stroke-width: 1.4; }
+.dg-green { fill: var(--add); stroke: var(--line); }
+.dg-redbox { fill: var(--del); stroke: var(--line); }
+.dg-zone { fill: none; stroke: var(--accent); stroke-dasharray: 4 4; stroke-width: 1; opacity: .7; }
+.dg-z { font: 500 10px var(--mono); fill: var(--accent); letter-spacing: .08em; text-transform: uppercase; }
+.dg-t { font: 500 13px var(--mono); fill: var(--ink); }
+.dg-s { font: 400 11px var(--mono); fill: var(--ink-2); }
+.dg-l { font: 400 11px var(--mono); fill: var(--ink-3); }
+.dg-cap { font: 400 11px var(--sans); fill: var(--ink-3); }
+.dg-a { stroke: var(--ink-3); stroke-width: 1.2; fill: none; }
+.dg-red { stroke: var(--accent); stroke-dasharray: 3 3; }
+.dg-ah { fill: var(--ink-3); }
+.dg-rule { stroke: var(--line-soft); }
+figure.dg figcaption { font: 400 12px var(--mono); color: var(--ink-3); margin-top: .5rem; }
+
+/* comparison table */
+table.cmp td:first-child { color: var(--ink-3); font-family: var(--mono); font-size: .8125rem; white-space: nowrap; }
+table.cmp td:nth-child(3) { color: var(--ink); }
