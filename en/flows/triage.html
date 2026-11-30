@@ -1,38 +1,39 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
-<link rel="canonical" href="https://ossavemu.github.io/agent-review/#flows"><title>triage</title>
+<title>Size triage / agent-review</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=1e7dc96aec"></head>
-<body><div id="flow-panel" class="panel"><h3>Size triage, before any model</h3>
-<div class="sim" data-sim='{&quot;metrics&quot;: [[&quot;lines&quot;, 3000, 6000, 12000], [&quot;files&quot;, 120, 200, 400], [&quot;hunks&quot;, 80, 300, 600], [&quot;dense&quot;, 40, 80, 160], [&quot;chunks&quot;, 16, 24, 48]], &quot;presets&quot;: {&quot;small&quot;: {&quot;lines&quot;: 34, &quot;files&quot;: 3, &quot;hunks&quot;: 5, &quot;dense&quot;: 5, &quot;chunks&quot;: 1}, &quot;feature&quot;: {&quot;lines&quot;: 2177, &quot;files&quot;: 48, &quot;hunks&quot;: 96, &quot;dense&quot;: 41, &quot;chunks&quot;: 3}, &quot;mega&quot;: {&quot;lines&quot;: 11358, &quot;files&quot;: 83, &quot;hunks&quot;: 420, &quot;dense&quot;: 95, &quot;chunks&quot;: 9}}, &quot;split&quot;: 0.5, &quot;mech&quot;: 0.75, &quot;labels&quot;: {&quot;lines&quot;: &quot;Changed lines&quot;, &quot;files&quot;: &quot;Files&quot;, &quot;hunks&quot;: &quot;Hunks&quot;, &quot;dense&quot;: &quot;Hunks in densest chunk&quot;, &quot;chunks&quot;: &quot;60k-char chunks&quot;}, &quot;band&quot;: {&quot;green&quot;: &quot;GREEN&quot;, &quot;gray&quot;: &quot;GRAY&quot;, &quot;red&quot;: &quot;RED&quot;}, &quot;why&quot;: {&quot;green&quot;: &quot;Every metric is within its green limit. The review runs.&quot;, &quot;gray&quot;: &quot;Above green on {over}, under red everywhere. The decision model is asked three questions.&quot;, &quot;red&quot;: &quot;Over the red limit on {over}. Refused in seconds with a split proposal; no model runs.&quot;}, &quot;verdict&quot;: {&quot;review&quot;: &quot;review&quot;, &quot;split&quot;: &quot;split&quot;}, &quot;rule&quot;: {&quot;none&quot;: &quot;mixed and risky both under 0.50&quot;, &quot;mech&quot;: &quot;mechanical at least 0.75 and risky under 0.50&quot;, &quot;split&quot;: &quot;mixed or risky at least 0.50&quot;}, &quot;join&quot;: &quot; and &quot;}'>
-<p class="lead">Move the sliders or pick a real pull request size. The verdict is computed with the same limits and rules the harness uses.</p>
-<div class="sim-presets" role="group"><button type="button" data-preset="small" aria-pressed="false">Small fix</button><button type="button" data-preset="feature" aria-pressed="true">Mid-size feature</button><button type="button" data-preset="mega" aria-pressed="false">Mega PR</button></div>
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=bf4e279b45"></head>
+<body><div id="flow-panel" class="panel"><h3 tabindex="-1">Size triage, before any model</h3>
+<p class="lead">Five metrics, measured exactly as the pipeline will cut the diff. Try it.</p>
+<!--sim:en--><div class="sim" data-sim='{&quot;metrics&quot;: [[&quot;lines&quot;, 3000, 6000, 12000], [&quot;files&quot;, 120, 200, 400], [&quot;hunks&quot;, 80, 300, 600], [&quot;dense&quot;, 40, 80, 160], [&quot;chunks&quot;, 16, 24, 48]], &quot;presets&quot;: {&quot;small&quot;: {&quot;lines&quot;: 34, &quot;files&quot;: 3, &quot;hunks&quot;: 5, &quot;dense&quot;: 5, &quot;chunks&quot;: 1}, &quot;feature&quot;: {&quot;lines&quot;: 2177, &quot;files&quot;: 48, &quot;hunks&quot;: 96, &quot;dense&quot;: 41, &quot;chunks&quot;: 3}, &quot;mega&quot;: {&quot;lines&quot;: 11358, &quot;files&quot;: 83, &quot;hunks&quot;: 420, &quot;dense&quot;: 95, &quot;chunks&quot;: 9}}, &quot;split&quot;: 0.5, &quot;mech&quot;: 0.75, &quot;labels&quot;: {&quot;lines&quot;: &quot;Changed lines&quot;, &quot;files&quot;: &quot;Files&quot;, &quot;hunks&quot;: &quot;Hunks&quot;, &quot;dense&quot;: &quot;Hunks in densest chunk&quot;, &quot;chunks&quot;: &quot;60k-char chunks&quot;}, &quot;band&quot;: {&quot;green&quot;: &quot;GREEN&quot;, &quot;gray&quot;: &quot;GRAY&quot;, &quot;red&quot;: &quot;RED&quot;}, &quot;why&quot;: {&quot;green&quot;: &quot;Every metric is within its green limit. The review runs.&quot;, &quot;gray&quot;: &quot;Above green on {over}, under red everywhere. The decision model is asked three questions.&quot;, &quot;red&quot;: &quot;Over the red limit on {over}. Refused in seconds with a split proposal; no model runs.&quot;}, &quot;verdict&quot;: {&quot;review&quot;: &quot;review&quot;, &quot;split&quot;: &quot;split&quot;}, &quot;rule&quot;: {&quot;none&quot;: &quot;mixed and risky both under 0.50&quot;, &quot;mech&quot;: &quot;mechanical at least 0.75 and risky under 0.50&quot;, &quot;split&quot;: &quot;mixed or risky at least 0.50&quot;}, &quot;join&quot;: &quot; and &quot;}'>
+<p class="sim-hint">Move the sliders or pick a preset; the verdict uses the same limits and rules as the harness.</p>
+<div class="sim-presets" role="group" aria-label="Presets"><button type="button" data-preset="small" aria-pressed="false">Small fix</button><button type="button" data-preset="feature" aria-pressed="true">Mid-size feature</button><button type="button" data-preset="mega" aria-pressed="false">Mega PR</button></div>
 <div class="sim-grid">
 <div class="sim-metrics"><div class="sim-row" data-zone="green">
 <label for="sim-en-lines">Changed lines</label>
 <output for="sim-en-lines" class="sim-val">2,177</output>
 <input class="zone" type="range" id="sim-en-lines" name="lines" min="0" max="12000" step="1" value="2177" style="--g:25.0%;--r:50.0%">
-<div class="sim-lim">green &le; 3,000 &middot; red &gt; 6,000</div>
+<div class="sim-lim">green up to 3,000 &middot; red above 6,000</div>
 </div><div class="sim-row" data-zone="green">
 <label for="sim-en-files">Files</label>
 <output for="sim-en-files" class="sim-val">48</output>
 <input class="zone" type="range" id="sim-en-files" name="files" min="0" max="400" step="1" value="48" style="--g:30.0%;--r:50.0%">
-<div class="sim-lim">green &le; 120 &middot; red &gt; 200</div>
+<div class="sim-lim">green up to 120 &middot; red above 200</div>
 </div><div class="sim-row" data-zone="gray">
 <label for="sim-en-hunks">Hunks</label>
 <output for="sim-en-hunks" class="sim-val">96</output>
 <input class="zone" type="range" id="sim-en-hunks" name="hunks" min="0" max="600" step="1" value="96" style="--g:13.3%;--r:50.0%">
-<div class="sim-lim">green &le; 80 &middot; red &gt; 300</div>
+<div class="sim-lim">green up to 80 &middot; red above 300</div>
 </div><div class="sim-row" data-zone="gray">
 <label for="sim-en-dense">Hunks in densest chunk</label>
 <output for="sim-en-dense" class="sim-val">41</output>
 <input class="zone" type="range" id="sim-en-dense" name="dense" min="0" max="160" step="1" value="41" style="--g:25.0%;--r:50.0%">
-<div class="sim-lim">green &le; 40 &middot; red &gt; 80</div>
+<div class="sim-lim">green up to 40 &middot; red above 80</div>
 </div><div class="sim-row" data-zone="green">
 <label for="sim-en-chunks">60k-char chunks</label>
 <output for="sim-en-chunks" class="sim-val">3</output>
 <input class="zone" type="range" id="sim-en-chunks" name="chunks" min="0" max="48" step="1" value="3" style="--g:33.3%;--r:50.0%">
-<div class="sim-lim">green &le; 16 &middot; red &gt; 24</div>
+<div class="sim-lim">green up to 16 &middot; red above 24</div>
 </div></div>
 <div class="sim-result" aria-live="polite">
 <div class="sim-band" data-band="gray">GRAY</div>
@@ -52,8 +53,5 @@
 </div>
 </div>
 </div>
-</div>
-<p>A refused pull request gets a split proposal built from the real diff: cohesive commits first, then
-conventional-commit concerns, then packages in import order for Go and workspaces or features for TypeScript.
-Tests stay with their code; generated files and data go apart. An admin can force one exact commit with
-<code>/agent-review force-large &lt;sha&gt;</code>.</p></div></body></html>
+</div><!--/sim-->
+<h4 class="g-h">What this guarantees</h4><ul class="dash"><li>RED is refused in seconds with a split proposal from the real diff: cohesive commits first, then conventional-commit concerns, then Go packages in import order or TypeScript workspaces. Tests stay with their code.</li><li>GRAY asks the decision model three questions (mixed, risky, mechanical). If it fails, the pull request is not reviewed.</li><li>An admin can force one exact commit with <code>/agent-review force-large &lt;sha&gt;</code>; a new push needs it again.</li></ul><nav class="pn" aria-label="Previous and next flow"><a class="prev" href="https://ossavemu.github.io/agent-review/en/flows/trigger.html#flow-panel" target="htmz" rel="prev" data-slug="trigger"><span aria-hidden="true">&larr;</span> 01 Trigger</a><a class="next" href="https://ossavemu.github.io/agent-review/en/flows/prechecks.html#flow-panel" target="htmz" rel="next" data-slug="prechecks">03 Deterministic checks <span aria-hidden="true">&rarr;</span></a></nav></div></body></html>

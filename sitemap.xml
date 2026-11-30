@@ -2,8 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url><loc>https://ossavemu.github.io/agent-review/</loc><lastmod>2026-11-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://ossavemu.github.io/agent-review/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://ossavemu.github.io/agent-review/es/"/></url>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ossavemu.github.io/agent-review/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ossavemu.github.io/agent-review/"/></url>
   <url><loc>https://ossavemu.github.io/agent-review/es/</loc><lastmod>2026-11-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://ossavemu.github.io/agent-review/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://ossavemu.github.io/agent-review/es/"/></url>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ossavemu.github.io/agent-review/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ossavemu.github.io/agent-review/"/></url>
 </urlset>

@@ -28,11 +28,11 @@ PROBS = {"mixed": 0.30, "risky": 0.62, "mech": 0.20}
 
 TXT = {
     "en": {
-        "intro": "Move the sliders or pick a real pull request size. The verdict is computed with the same limits and rules the harness uses.",
+        "intro": "Move the sliders or pick a preset; the verdict uses the same limits and rules as the harness.",
         "presets": [("small", "Small fix"), ("feature", "Mid-size feature"), ("mega", "Mega PR")],
         "labels": {"lines": "Changed lines", "files": "Files", "hunks": "Hunks",
                    "dense": "Hunks in densest chunk", "chunks": "60k-char chunks"},
-        "green": "green", "red": "red",
+        "green": "green up to", "red": "red above",
         "band": {"green": "GREEN", "gray": "GRAY", "red": "RED"},
         "why": {"green": "Every metric is within its green limit. The review runs.",
                 "gray": "Above green on {over}, under red everywhere. The decision model is asked three questions.",
@@ -43,15 +43,16 @@ TXT = {
                  "mech": "mechanical at least 0.75 and risky under 0.50",
                  "split": "mixed or risky at least 0.50"},
         "jev": "Decision model",
+        "presets_label": "Presets",
         "out": "Outcome",
         "join": " and ",
     },
     "es": {
-        "intro": "Mueve los controles o elige el tamaño de una PR real. El veredicto se calcula con los mismos límites y reglas que usa el harness.",
+        "intro": "Mueve los controles o elige un ejemplo; el veredicto usa los mismos límites y reglas que el harness.",
         "presets": [("small", "Fix pequeño"), ("feature", "Feature mediana"), ("mega", "PR gigante")],
         "labels": {"lines": "Líneas cambiadas", "files": "Archivos", "hunks": "Hunks",
                    "dense": "Hunks en el bloque más denso", "chunks": "Bloques de 60k caracteres"},
-        "green": "verde", "red": "rojo",
+        "green": "verde hasta", "red": "rojo por encima de",
         "band": {"green": "VERDE", "gray": "GRIS", "red": "ROJO"},
         "why": {"green": "Todas las métricas están dentro del límite verde. Se revisa.",
                 "gray": "Pasa el verde en {over} y no llega al rojo. Se le hacen tres preguntas al modelo de decisión.",
@@ -62,6 +63,7 @@ TXT = {
                  "mech": "mecánico de 0.75 o más y riesgo por debajo de 0.50",
                  "split": "mezcla o riesgo de 0.50 o más"},
         "jev": "Modelo de decisión",
+        "presets_label": "Ejemplos",
         "out": "Resultado",
         "join": " y ",
     },
@@ -105,7 +107,7 @@ def render(lang):
 <label for="sim-{lang}-{k}">{e(t['labels'][k])}</label>
 <output for="sim-{lang}-{k}" class="sim-val">{val:,}</output>
 <input class="zone" type="range" id="sim-{lang}-{k}" name="{k}" min="0" max="{mx}" step="1" value="{val}" style="--g:{g / mx * 100:.1f}%;--r:{r / mx * 100:.1f}%">
-<div class="sim-lim">{e(t['green'])} &le; {g:,} &middot; {e(t['red'])} &gt; {r:,}</div>
+<div class="sim-lim">{e(t['green'])} {g:,} &middot; {e(t['red'])} {r:,}</div>
 </div>""")
     presets = "".join(f'<button type="button" data-preset="{k}"{" aria-pressed=\"true\"" if k == DEFAULT else " aria-pressed=\"false\""}>{e(lbl)}</button>'
                       for k, lbl in t["presets"])
@@ -114,9 +116,9 @@ def render(lang):
         probs.append(f"""<div class="sim-prob"><label for="simp-{lang}-{k}">{e(t['probs'][k])}</label>
 <input type="range" id="simp-{lang}-{k}" name="p-{k}" min="0" max="1" step="0.01" value="{PROBS[k]}">
 <output for="simp-{lang}-{k}" class="sim-val">{PROBS[k]:.2f}</output></div>""")
-    return f"""<div class="sim" data-sim='{e(json.dumps(data, ensure_ascii=False))}'>
-<p class="lead">{e(t['intro'])}</p>
-<div class="sim-presets" role="group">{presets}</div>
+    return f"""<!--sim:{lang}--><div class="sim" data-sim='{e(json.dumps(data, ensure_ascii=False))}'>
+<p class="sim-hint">{e(t['intro'])}</p>
+<div class="sim-presets" role="group" aria-label="{e(t['presets_label'])}">{presets}</div>
 <div class="sim-grid">
 <div class="sim-metrics">{''.join(rows)}</div>
 <div class="sim-result" aria-live="polite">
@@ -131,4 +133,26 @@ def render(lang):
 </div>
 </div>
 </div>
-</div>"""
+</div><!--/sim-->"""
+
+
+MD = {
+    "en": dict(head=("Metric", "Green up to", "Red above"),
+               intro="Interactive simulator on the HTML page. Limits per metric:",
+               rules="All metrics under green: review. Any over red: refuse with a split proposal; no model runs. "
+                     "Otherwise GRAY: the decision model gives p(mixed), p(risky) and p(mechanical). Review when mixed and "
+                     "risky are both under 0.50, or mechanical is at least 0.75 and risky under 0.50; otherwise split."),
+    "es": dict(head=("Métrica", "Verde hasta", "Rojo por encima de"),
+               intro="Simulador interactivo en la página HTML. Límites por métrica:",
+               rules="Todas las métricas bajo el verde: se revisa. Alguna sobre el rojo: se rechaza con propuesta de partición; "
+                     "no corre ningún modelo. Si no, GRIS: el modelo de decisión da p(mezcla), p(riesgo) y p(mecánico). Se revisa "
+                     "si mezcla y riesgo están bajo 0.50, o mecánico es al menos 0.75 y riesgo bajo 0.50; si no, se parte."),
+}
+
+
+def markdown(lang):
+    """Plain-text stand-in for the simulator in the markdown versions."""
+    m, labels = MD[lang], TXT[lang]["labels"]
+    rows = "\n".join(f"| {labels[k]} | {g:,} | {r:,} |" for k, g, r, _ in METRICS)
+    h = m["head"]
+    return f"{m['intro']}\n\n| {h[0]} | {h[1]} | {h[2]} |\n|---|---|---|\n{rows}\n\n{m['rules']}\n"

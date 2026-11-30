@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /en/flows/
-Disallow: /es/flujos/
 Sitemap: https://ossavemu.github.io/agent-review/sitemap.xml
 # LLM reading route: https://ossavemu.github.io/agent-review/llms.txt

@@ -1,13 +1,9 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">
-<link rel="canonical" href="https://ossavemu.github.io/agent-review/es/#flows"><title>gate</title>
+<title>Gate del merge / agent-review</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=1e7dc96aec"></head>
-<body><div id="flow-panel" class="panel"><h3>El gate del merge</h3>
-<p class="lead">Un job de CI corre en cada push y lee una sola cosa: el status del commit.</p>
-<pre class="term">status del commit == aprobado   <span class="ok">gate verde</span>
-cualquier otra cosa             <span class="no">gate rojo</span>
-push nuevo                      <span class="c">-> necesita otra revisi&oacute;n (vuelve a poner el label)</span></pre>
-<p>Cuando una revisi&oacute;n aprueba, vuelve a correr los jobs de CI que fallaron, as&iacute; el gate pasa a verde sin
-reintentar a mano. La persona que mergea sigue decidiendo; el gate solo garantiza que las reglas se revisaron
-sobre el commit exacto.</p></div></body></html>
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=bf4e279b45"></head>
+<body><div id="flow-panel" class="panel"><h3 tabindex="-1">El gate del merge</h3>
+<p class="lead">Un job de CI corre en cada push y lee una sola cosa: el status <code>agent-review</code> del commit exacto.</p>
+<figure class="viz tl-fig"><ol class="timeline"><li class="tl is-muted"><span class="tl-what">push</span><strong><code>a1b2c3</code></strong><span class="tl-d">todavía sin revisión</span><span class="gate g-red">gate rojo</span></li><li class="tl is-muted"><span class="tl-what">label</span><strong><code>agent-review</code></strong><span class="tl-d">revisión corriendo sobre a1b2c3</span><span class="gate g-red">gate rojo</span></li><li class="tl is-ok"><span class="tl-what">aprobado</span><strong>status success</strong><span class="tl-d">sobre a1b2c3, se re-corren los jobs fallidos</span><span class="gate g-green">gate verde</span></li><li class="tl is-no"><span class="tl-what">push nuevo</span><strong><code>d4e5f6</code></strong><span class="tl-d">el commit nuevo no tiene status</span><span class="gate g-red">gate rojo</span></li></ol><figcaption>Línea de tiempo del status de una PR. El gate solo lee el status del commit actual.</figcaption></figure>
+<h4 class="g-h">Qué garantiza</h4><ul class="dash"><li>Solo un status aprobado en el commit actual pone el gate en verde; ninguno, falla o incompleto es rojo.</li><li>Cuando una revisión aprueba, vuelve a correr los jobs de CI que fallaron, así nadie reintenta a mano.</li><li>La persona que mergea sigue decidiendo; el gate solo prueba que las reglas se revisaron sobre ese commit.</li></ul><nav class="pn" aria-label="Flujo anterior y siguiente"><a class="prev" href="https://ossavemu.github.io/agent-review/es/flujos/seguimiento.html#flow-panel" target="htmz" rel="prev" data-slug="seguimiento"><span aria-hidden="true">&larr;</span> 04 Seguimiento y disputas</a></nav></div></body></html>

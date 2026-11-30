@@ -1,38 +1,39 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">
-<link rel="canonical" href="https://ossavemu.github.io/agent-review/es/#flows"><title>tamano</title>
+<title>Tamaño / agent-review</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=1e7dc96aec"></head>
-<body><div id="flow-panel" class="panel"><h3>Clasificaci&oacute;n por tama&ntilde;o, antes de cualquier modelo</h3>
-<div class="sim" data-sim='{&quot;metrics&quot;: [[&quot;lines&quot;, 3000, 6000, 12000], [&quot;files&quot;, 120, 200, 400], [&quot;hunks&quot;, 80, 300, 600], [&quot;dense&quot;, 40, 80, 160], [&quot;chunks&quot;, 16, 24, 48]], &quot;presets&quot;: {&quot;small&quot;: {&quot;lines&quot;: 34, &quot;files&quot;: 3, &quot;hunks&quot;: 5, &quot;dense&quot;: 5, &quot;chunks&quot;: 1}, &quot;feature&quot;: {&quot;lines&quot;: 2177, &quot;files&quot;: 48, &quot;hunks&quot;: 96, &quot;dense&quot;: 41, &quot;chunks&quot;: 3}, &quot;mega&quot;: {&quot;lines&quot;: 11358, &quot;files&quot;: 83, &quot;hunks&quot;: 420, &quot;dense&quot;: 95, &quot;chunks&quot;: 9}}, &quot;split&quot;: 0.5, &quot;mech&quot;: 0.75, &quot;labels&quot;: {&quot;lines&quot;: &quot;Líneas cambiadas&quot;, &quot;files&quot;: &quot;Archivos&quot;, &quot;hunks&quot;: &quot;Hunks&quot;, &quot;dense&quot;: &quot;Hunks en el bloque más denso&quot;, &quot;chunks&quot;: &quot;Bloques de 60k caracteres&quot;}, &quot;band&quot;: {&quot;green&quot;: &quot;VERDE&quot;, &quot;gray&quot;: &quot;GRIS&quot;, &quot;red&quot;: &quot;ROJO&quot;}, &quot;why&quot;: {&quot;green&quot;: &quot;Todas las métricas están dentro del límite verde. Se revisa.&quot;, &quot;gray&quot;: &quot;Pasa el verde en {over} y no llega al rojo. Se le hacen tres preguntas al modelo de decisión.&quot;, &quot;red&quot;: &quot;Pasa el límite rojo en {over}. Se rechaza en segundos con una propuesta de partición; no corre ningún modelo.&quot;}, &quot;verdict&quot;: {&quot;review&quot;: &quot;revisar&quot;, &quot;split&quot;: &quot;partir&quot;}, &quot;rule&quot;: {&quot;none&quot;: &quot;mezcla y riesgo por debajo de 0.50&quot;, &quot;mech&quot;: &quot;mecánico de 0.75 o más y riesgo por debajo de 0.50&quot;, &quot;split&quot;: &quot;mezcla o riesgo de 0.50 o más&quot;}, &quot;join&quot;: &quot; y &quot;}'>
-<p class="lead">Mueve los controles o elige el tamaño de una PR real. El veredicto se calcula con los mismos límites y reglas que usa el harness.</p>
-<div class="sim-presets" role="group"><button type="button" data-preset="small" aria-pressed="false">Fix pequeño</button><button type="button" data-preset="feature" aria-pressed="true">Feature mediana</button><button type="button" data-preset="mega" aria-pressed="false">PR gigante</button></div>
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=bf4e279b45"></head>
+<body><div id="flow-panel" class="panel"><h3 tabindex="-1">Clasificación por tamaño, antes de cualquier modelo</h3>
+<p class="lead">Cinco métricas, medidas exactamente como el pipeline va a cortar el diff. Pruébalo.</p>
+<!--sim:es--><div class="sim" data-sim='{&quot;metrics&quot;: [[&quot;lines&quot;, 3000, 6000, 12000], [&quot;files&quot;, 120, 200, 400], [&quot;hunks&quot;, 80, 300, 600], [&quot;dense&quot;, 40, 80, 160], [&quot;chunks&quot;, 16, 24, 48]], &quot;presets&quot;: {&quot;small&quot;: {&quot;lines&quot;: 34, &quot;files&quot;: 3, &quot;hunks&quot;: 5, &quot;dense&quot;: 5, &quot;chunks&quot;: 1}, &quot;feature&quot;: {&quot;lines&quot;: 2177, &quot;files&quot;: 48, &quot;hunks&quot;: 96, &quot;dense&quot;: 41, &quot;chunks&quot;: 3}, &quot;mega&quot;: {&quot;lines&quot;: 11358, &quot;files&quot;: 83, &quot;hunks&quot;: 420, &quot;dense&quot;: 95, &quot;chunks&quot;: 9}}, &quot;split&quot;: 0.5, &quot;mech&quot;: 0.75, &quot;labels&quot;: {&quot;lines&quot;: &quot;Líneas cambiadas&quot;, &quot;files&quot;: &quot;Archivos&quot;, &quot;hunks&quot;: &quot;Hunks&quot;, &quot;dense&quot;: &quot;Hunks en el bloque más denso&quot;, &quot;chunks&quot;: &quot;Bloques de 60k caracteres&quot;}, &quot;band&quot;: {&quot;green&quot;: &quot;VERDE&quot;, &quot;gray&quot;: &quot;GRIS&quot;, &quot;red&quot;: &quot;ROJO&quot;}, &quot;why&quot;: {&quot;green&quot;: &quot;Todas las métricas están dentro del límite verde. Se revisa.&quot;, &quot;gray&quot;: &quot;Pasa el verde en {over} y no llega al rojo. Se le hacen tres preguntas al modelo de decisión.&quot;, &quot;red&quot;: &quot;Pasa el límite rojo en {over}. Se rechaza en segundos con una propuesta de partición; no corre ningún modelo.&quot;}, &quot;verdict&quot;: {&quot;review&quot;: &quot;revisar&quot;, &quot;split&quot;: &quot;partir&quot;}, &quot;rule&quot;: {&quot;none&quot;: &quot;mezcla y riesgo por debajo de 0.50&quot;, &quot;mech&quot;: &quot;mecánico de 0.75 o más y riesgo por debajo de 0.50&quot;, &quot;split&quot;: &quot;mezcla o riesgo de 0.50 o más&quot;}, &quot;join&quot;: &quot; y &quot;}'>
+<p class="sim-hint">Mueve los controles o elige un ejemplo; el veredicto usa los mismos límites y reglas que el harness.</p>
+<div class="sim-presets" role="group" aria-label="Ejemplos"><button type="button" data-preset="small" aria-pressed="false">Fix pequeño</button><button type="button" data-preset="feature" aria-pressed="true">Feature mediana</button><button type="button" data-preset="mega" aria-pressed="false">PR gigante</button></div>
 <div class="sim-grid">
 <div class="sim-metrics"><div class="sim-row" data-zone="green">
 <label for="sim-es-lines">Líneas cambiadas</label>
 <output for="sim-es-lines" class="sim-val">2,177</output>
 <input class="zone" type="range" id="sim-es-lines" name="lines" min="0" max="12000" step="1" value="2177" style="--g:25.0%;--r:50.0%">
-<div class="sim-lim">verde &le; 3,000 &middot; rojo &gt; 6,000</div>
+<div class="sim-lim">verde hasta 3,000 &middot; rojo por encima de 6,000</div>
 </div><div class="sim-row" data-zone="green">
 <label for="sim-es-files">Archivos</label>
 <output for="sim-es-files" class="sim-val">48</output>
 <input class="zone" type="range" id="sim-es-files" name="files" min="0" max="400" step="1" value="48" style="--g:30.0%;--r:50.0%">
-<div class="sim-lim">verde &le; 120 &middot; rojo &gt; 200</div>
+<div class="sim-lim">verde hasta 120 &middot; rojo por encima de 200</div>
 </div><div class="sim-row" data-zone="gray">
 <label for="sim-es-hunks">Hunks</label>
 <output for="sim-es-hunks" class="sim-val">96</output>
 <input class="zone" type="range" id="sim-es-hunks" name="hunks" min="0" max="600" step="1" value="96" style="--g:13.3%;--r:50.0%">
-<div class="sim-lim">verde &le; 80 &middot; rojo &gt; 300</div>
+<div class="sim-lim">verde hasta 80 &middot; rojo por encima de 300</div>
 </div><div class="sim-row" data-zone="gray">
 <label for="sim-es-dense">Hunks en el bloque más denso</label>
 <output for="sim-es-dense" class="sim-val">41</output>
 <input class="zone" type="range" id="sim-es-dense" name="dense" min="0" max="160" step="1" value="41" style="--g:25.0%;--r:50.0%">
-<div class="sim-lim">verde &le; 40 &middot; rojo &gt; 80</div>
+<div class="sim-lim">verde hasta 40 &middot; rojo por encima de 80</div>
 </div><div class="sim-row" data-zone="green">
 <label for="sim-es-chunks">Bloques de 60k caracteres</label>
 <output for="sim-es-chunks" class="sim-val">3</output>
 <input class="zone" type="range" id="sim-es-chunks" name="chunks" min="0" max="48" step="1" value="3" style="--g:33.3%;--r:50.0%">
-<div class="sim-lim">verde &le; 16 &middot; rojo &gt; 24</div>
+<div class="sim-lim">verde hasta 16 &middot; rojo por encima de 24</div>
 </div></div>
 <div class="sim-result" aria-live="polite">
 <div class="sim-band" data-band="gray">GRIS</div>
@@ -52,8 +53,5 @@
 </div>
 </div>
 </div>
-</div>
-<p>Una PR rechazada recibe una propuesta de partici&oacute;n hecha desde el diff real: primero commits coherentes,
-luego temas de conventional commits, luego paquetes en orden de importaci&oacute;n para Go y workspaces o features
-para TypeScript. Los tests van con su c&oacute;digo; los generados y los datos van aparte. Un admin puede forzar un
-commit exacto con <code>/agent-review force-large &lt;sha&gt;</code>.</p></div></body></html>
+</div><!--/sim-->
+<h4 class="g-h">Qué garantiza</h4><ul class="dash"><li>ROJO se rechaza en segundos con una propuesta de partición hecha desde el diff real: primero commits coherentes, luego temas de conventional commits, luego paquetes de Go en orden de importación o workspaces de TypeScript. Los tests van con su código.</li><li>GRIS le hace tres preguntas al modelo de decisión (mezcla, riesgo, mecánico). Si falla, la PR no se revisa.</li><li>Un admin puede forzar un commit exacto con <code>/agent-review force-large &lt;sha&gt;</code>; un push nuevo lo necesita otra vez.</li></ul><nav class="pn" aria-label="Flujo anterior y siguiente"><a class="prev" href="https://ossavemu.github.io/agent-review/es/flujos/activacion.html#flow-panel" target="htmz" rel="prev" data-slug="activacion"><span aria-hidden="true">&larr;</span> 01 Activación</a><a class="next" href="https://ossavemu.github.io/agent-review/es/flujos/deterministas.html#flow-panel" target="htmz" rel="next" data-slug="deterministas">03 Chequeos deterministas <span aria-hidden="true">&rarr;</span></a></nav></div></body></html>

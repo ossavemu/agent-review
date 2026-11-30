@@ -1,14 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
-<link rel="canonical" href="https://ossavemu.github.io/agent-review/#flows"><title>trigger</title>
+<title>Trigger / agent-review</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=1e7dc96aec"></head>
-<body><div id="flow-panel" class="panel"><h3>Trigger: a label or a comment</h3>
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=bf4e279b45"></head>
+<body><div id="flow-panel" class="panel"><h3 tabindex="-1">Trigger: a label or a comment</h3>
 <p class="lead">The review does not run on every push. It runs when someone asks for it.</p>
-<pre class="term"><span class="c"># add the label to the pull request</span>
-label: agent-review          <span class="c">-> full review, label is consumed</span>
-<span class="c"># or comment as a collaborator</span>
-@review #2 is a false positive: the PR adds that rule, it does not remove it</pre>
-<ul class="dash"><li>The review workflow runs from the default branch, so a pull request cannot change its own reviewer.</li>
-<li>The PR head is checked out read-only; none of its code is executed.</li>
-<li>The verdict becomes a summary comment, inline comments on diff lines, and an <code>agent-review</code> commit status.</li></ul></div></body></html>
+<div class="table-wrap"><table class="data"><thead><tr><th>Trigger</th><th>Who</th><th>What happens</th></tr></thead><tbody><tr><td>label <code>agent-review</code></td><td>anyone who can label</td><td>full review of the head commit; the label is consumed</td></tr><tr><td><code>@review &lt;text&gt;</code></td><td>collaborator</td><td>follow-up; the text is a claim checked against the code</td></tr><tr><td><code>/agent-review force-large &lt;sha&gt;</code></td><td>admin</td><td>reviews one exact commit that triage refused</td></tr><tr><td><code>/agent-review accept-criteria &lt;sha&gt;</code></td><td>admin</td><td>accepts that commit's changes to <code>criteria.md</code>, <code>languages.md</code> and <code>config.json</code></td></tr></tbody></table></div>
+<h4 class="g-h">What this guarantees</h4><ul class="dash"><li>The review workflow runs from the default branch, so a pull request cannot change its own reviewer.</li><li>The PR head is checked out read-only; none of its code is executed.</li><li>The verdict becomes a summary comment, inline comments on diff lines, and an <code>agent-review</code> commit status.</li></ul><nav class="pn" aria-label="Previous and next flow"><a class="next" href="https://ossavemu.github.io/agent-review/en/flows/triage.html#flow-panel" target="htmz" rel="next" data-slug="triage">02 Size triage <span aria-hidden="true">&rarr;</span></a></nav></div></body></html>

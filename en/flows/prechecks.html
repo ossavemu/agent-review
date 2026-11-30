@@ -1,19 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
-<link rel="canonical" href="https://ossavemu.github.io/agent-review/#flows"><title>prechecks</title>
+<title>Deterministic checks / agent-review</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=1e7dc96aec"></head>
-<body><div id="flow-panel" class="panel"><h3>Deterministic checks</h3>
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=bf4e279b45"></head>
+<body><div id="flow-panel" class="panel"><h3 tabindex="-1">Deterministic checks</h3>
 <p class="lead">Two rules are decided by code, so the model never has to guess them.</p>
-<pre class="term"><span class="c"># complexity ratchet: only functions the diff adds or changes</span>
-new function  > threshold                <span class="no">blocking</span>
-changed       > threshold and score rose  <span class="no">blocking</span>
-changed       > threshold, not worse      advisory: one concrete refactor
-score went down                          <span class="ok">thanked in the summary</span>
-
-<span class="c"># UI evidence</span>
-look changed, no before/after table      <span class="no">blocking, explains the convention</span>
-screenshots found                        images passed to the model</pre>
-<p>Go is scored with a cyclomatic counter that matches gocyclo; TypeScript with Biome's cognitive complexity.
-Test files can be set to advisory only. The model then checks the screenshots for regressions and for any
-personal data visible in them.</p></div></body></html>
+<div class="table-wrap"><table class="data cond"><thead><tr><th>Condition</th><th>Result</th></tr></thead><tbody><tr><td>new function over the threshold</td><td><span class="res no">blocking</span> <code>B-CPLX-01</code></td></tr><tr><td>changed function over the threshold, score rose</td><td><span class="res no">blocking</span></td></tr><tr><td>changed function over the threshold, not worse</td><td><span class="res">advisory</span> one concrete refactor</td></tr><tr><td>score went down</td><td><span class="res ok">thanked</span> in the summary</td></tr><tr><td>look changed and no screenshots at all</td><td><span class="res no">blocking</span> decided by code</td></tr><tr><td>screenshots present</td><td><span class="res">vision pass</span> checks missing pairs, mismatches, regressions and visible personal data</td></tr></tbody></table></div>
+<h4 class="g-h">What this guarantees</h4><ul class="dash"><li>Go is scored with a cyclomatic counter that matches gocyclo; TypeScript with Biome's cognitive complexity. No other language is scored.</li><li>Both checks are recomputed on every run, so posting screenshots or simplifying a function resolves its finding.</li><li>Test files can be set to advisory only; thresholds and exclusions come from the base branch.</li></ul><nav class="pn" aria-label="Previous and next flow"><a class="prev" href="https://ossavemu.github.io/agent-review/en/flows/triage.html#flow-panel" target="htmz" rel="prev" data-slug="triage"><span aria-hidden="true">&larr;</span> 02 Size triage</a><a class="next" href="https://ossavemu.github.io/agent-review/en/flows/followup.html#flow-panel" target="htmz" rel="next" data-slug="followup">04 Follow-up &amp; disputes <span aria-hidden="true">&rarr;</span></a></nav></div></body></html>

@@ -1,19 +1,9 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">
-<link rel="canonical" href="https://ossavemu.github.io/agent-review/es/#flows"><title>deterministas</title>
+<title>Chequeos deterministas / agent-review</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=1e7dc96aec"></head>
-<body><div id="flow-panel" class="panel"><h3>Chequeos deterministas</h3>
-<p class="lead">Dos reglas las decide el c&oacute;digo, para que el modelo nunca tenga que adivinarlas.</p>
-<pre class="term"><span class="c"># trinquete de complejidad: solo funciones que el diff agrega o cambia</span>
-funci&oacute;n nueva  > umbral                    <span class="no">bloquea</span>
-cambiada      > umbral y el puntaje sube    <span class="no">bloquea</span>
-cambiada      > umbral, sin empeorar        comenta: un refactor concreto
-el puntaje baja                             <span class="ok">se reconoce en el resumen</span>
-
-<span class="c"># evidencia de UI</span>
-cambi&oacute; el aspecto, sin tabla antes/despu&eacute;s   <span class="no">bloquea y explica la convenci&oacute;n</span>
-hay screenshots                             las im&aacute;genes van al modelo</pre>
-<p>Go se mide con un contador ciclom&aacute;tico que coincide con gocyclo; TypeScript con la complejidad cognitiva
-de Biome. Los archivos de test pueden quedar solo como comentario. El modelo luego revisa los screenshots
-buscando regresiones y cualquier dato personal visible.</p></div></body></html>
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=bf4e279b45"></head>
+<body><div id="flow-panel" class="panel"><h3 tabindex="-1">Chequeos deterministas</h3>
+<p class="lead">Dos reglas las decide el código, para que el modelo nunca tenga que adivinarlas.</p>
+<div class="table-wrap"><table class="data cond"><thead><tr><th>Condición</th><th>Resultado</th></tr></thead><tbody><tr><td>función nueva por encima del umbral</td><td><span class="res no">bloquea</span> <code>B-CPLX-01</code></td></tr><tr><td>función cambiada por encima del umbral, el puntaje sube</td><td><span class="res no">bloquea</span></td></tr><tr><td>función cambiada por encima del umbral, sin empeorar</td><td><span class="res">comenta</span> un refactor concreto</td></tr><tr><td>el puntaje baja</td><td><span class="res ok">se reconoce</span> en el resumen</td></tr><tr><td>cambió el aspecto y no hay ningún screenshot</td><td><span class="res no">bloquea</span> lo decide el código</td></tr><tr><td>hay screenshots</td><td><span class="res">pasada de visión</span> revisa pares faltantes, desajustes, regresiones y datos personales visibles</td></tr></tbody></table></div>
+<h4 class="g-h">Qué garantiza</h4><ul class="dash"><li>Go se mide con un contador ciclomático que coincide con gocyclo; TypeScript con la complejidad cognitiva de Biome. Ningún otro lenguaje se mide.</li><li>Los dos chequeos se recalculan en cada corrida, así que publicar los screenshots o simplificar una función resuelve su hallazgo.</li><li>Los archivos de test pueden quedar solo como comentario; umbrales y exclusiones salen de la rama base.</li></ul><nav class="pn" aria-label="Flujo anterior y siguiente"><a class="prev" href="https://ossavemu.github.io/agent-review/es/flujos/tamano.html#flow-panel" target="htmz" rel="prev" data-slug="tamano"><span aria-hidden="true">&larr;</span> 02 Tamaño</a><a class="next" href="https://ossavemu.github.io/agent-review/es/flujos/seguimiento.html#flow-panel" target="htmz" rel="next" data-slug="seguimiento">04 Seguimiento y disputas <span aria-hidden="true">&rarr;</span></a></nav></div></body></html>

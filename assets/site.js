@@ -71,3 +71,54 @@
     update(root);
   });
 })();
+
+// Table of contents: highlight the section in view and show reading progress.
+(function () {
+  "use strict";
+  var tree = document.querySelector(".tree");
+  var article = document.querySelector("article");
+  if (!tree || !article) return;
+  var links = {};
+  tree.querySelectorAll("ol a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+  var fill = tree.querySelector(".progress .fill");
+  var pct = tree.querySelector(".progress .pct");
+
+  if ("IntersectionObserver" in window) {
+    var visible = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { visible[en.target.id] = en.isIntersecting; });
+      var current = null;
+      article.querySelectorAll("section[id]").forEach(function (s) { if (!current && visible[s.id]) current = s.id; });
+      if (!current) return;
+      Object.keys(links).forEach(function (id) { links[id].classList.toggle("on", id === current); });
+    }, { rootMargin: "-15% 0px -60% 0px" });
+    article.querySelectorAll("section[id]").forEach(function (s) { io.observe(s); });
+  }
+
+  var ticking = false;
+  function progress() {
+    ticking = false;
+    var r = article.getBoundingClientRect();
+    var total = r.height - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    var n = Math.round(p * 100);
+    fill.style.width = n + "%";
+    pct.textContent = n + "%";
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(progress); }
+  }, { passive: true });
+  window.addEventListener("resize", progress);
+  progress();
+})();
+
+// Deep link to a flow: #flow-<slug> loads that step on page load.
+(function () {
+  "use strict";
+  var m = location.hash.match(/^#flow-([\w-]+)$/);
+  if (!m) return;
+  var a = document.querySelector('.steps a[data-slug="' + m[1] + '"]');
+  if (!a) return;
+  a.closest("section").scrollIntoView();
+  a.click();
+})();

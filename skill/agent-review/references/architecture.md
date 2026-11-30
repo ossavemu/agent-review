@@ -1,5 +1,7 @@
 # Architecture contract
 
+> **Status:** the review engine is not published. This skill writes the rules, config, workflows, gate job and evals against the contract in architecture.md. To run them you need an engine that implements that contract, or start with the single-vendor variant in models.md.
+
 The files the skill generates must fit this pipeline. The harness itself is a composite GitHub Action shared by every repository and pinned by commit SHA. Each repository keeps only its rules (`.github/agent-review/`).
 
 ## Pipeline
@@ -17,13 +19,13 @@ follow-up:    triage(delta) -> deterministic checks -> investigate(delta) + veri
 | Investigate | small agents, read-only tools | diff cut in 60k-character chunks, 4 in parallel, up to 30 probes per chunk; they write probes, never verdicts |
 | Decide | independent decision model | one probability per probe that the answer is "yes, violation"; sees excerpt, context and criteria only |
 | Adjudicate | one agent | every probe with p >= 0.85 is reported or dismissed with a code-grounded reason; 0.5-0.85 only with proof; may merge duplicates |
-| Gate | code | severity from the criterion id (`B-*` blocks, `N-*` comments); open blocking finding -> fail; sets the `agent-review` commit status |
+| Gate | code | severity from the finding id: any id that does not start with `N-` blocks, including the reviewer's own `GEN-BUG`, `GEN-SECURITY` and `GEN-INJECTION`; open blocking finding -> fail; sets the `agent-review` commit status |
 
 ## Probe
 
 ```json
 {
-  "criterion": "B-PHI-01",
+  "criterion": "B-PII-01",
   "file": "internal/contacts/classify.go", "line": 11,
   "excerpt": "+  slog.Info(\"classify contact\", \"email\", email)",
   "context": "facts established with the tools that the classifier cannot see",
@@ -49,10 +51,48 @@ GRAY: the decision model answers `mixed` (independent concerns?), `risky` (secur
 
 - **resolved**: adjudicator evidence and the decision model's p for the resolution probe under 0.85.
 - **false_positive**: additionally requires a collaborator's `@review` dispute.
-- **superseded**: the PR edits the criterion and an admin comments `/agent-review accept-criteria <sha>`.
+- **superseded**: the PR edits the criterion and an admin comments `/agent-review accept-criteria <sha>`. accept-criteria covers `criteria.md`, `languages.md` and `config.json` for that exact commit.
 - Anything else, including an unknown status or a missing reason, stays open.
 - Harness-owned findings (complexity, screenshots) are recomputed every run and resolve when no longer detected.
 - A follow-up never re-reports a prior finding as new (same criterion+file+line, only resolution probes, or empty code delta).
+
+Not every finding goes through the decision model: the adjudicator may also report a finding no probe raised, and screenshot findings come from a vision pass, not the classifier.
+
+## config.json (example)
+
+```json
+{
+  "triage": { "green": { "lines": 3000, "files": 120, "hunks": 80, "dense_hunks": 40, "chunks": 16 },
+              "red":   { "lines": 6000, "files": 200, "hunks": 300, "dense_hunks": 80, "chunks": 24 } },
+  "generated": ["**/*.gen.go", "web/src/api/generated/**", "**/pnpm-lock.yaml"],
+  "layout": { "go": "packages-import-order", "typescript": "workspaces",
+              "lanes": ["infra/**", "migrations/**", "docs/**"] },
+  "ui": {
+    "always": ["web/src/styles/**", "web/src/theme/**", "**/*.css"],
+    "exclude": ["**/*.test.tsx", "**/*.stories.tsx"],
+    "conditional": [{ "globs": ["web/src/components/**/*.tsx"], "line_regex": "className=|style=\\{" }]
+  },
+  "complexity": {
+    "go":         { "enabled": true, "threshold": 15, "exclude": ["**/*_mock.go"], "advisory_only": ["**/*_test.go"] },
+    "typescript": { "enabled": true, "threshold": 15, "exclude": ["**/generated/**"], "advisory_only": ["**/*.test.ts"],
+                    "biome_version": "2.1.2" }
+  }
+}
+```
+
+## Workflow hardening (`pull_request_target`)
+
+- Never execute PR code: check the head out read-only, as data; no install, build or test step on it.
+- `actions/checkout` with `persist-credentials: false`.
+- Model secrets only in the one trusted step that runs the harness from the default branch, never in a step that touches PR files as code.
+- Pin every action by commit SHA; least-privilege `permissions:`.
+
+## Limits
+
+- Renames and moves count as new functions for the ratchet.
+- If Biome cannot run, TypeScript complexity is skipped with a note in the summary; complexity covers Go and TypeScript only.
+- Reviews are label-triggered, not automatic; every push needs a new review.
+- Decision-model outage: during a review the run ends as "incomplete" (failure status); during triage the PR is not reviewed.
 
 ## Budgets
 

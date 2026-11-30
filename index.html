@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>agent-review: a pre-merge review harness for the work after you open a PR</title>
-<meta name="description" content="A deterministic-first AI code review harness for pull requests: size triage, complexity ratchet, screenshot evidence, compliance criteria and a CI gate. A complement to the post-PR process.">
+<title>agent-review: pre-merge AI code review harness</title>
+<meta name="description" content="A pre-merge AI code review harness: size triage, deterministic checks, yes/no probes scored by a decision model, and a CI gate on the exact commit.">
 <meta name="author" content="Oscar Velez">
 <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
@@ -20,30 +20,31 @@
 <link rel="alternate" type="text/plain" href="https://ossavemu.github.io/agent-review/llms.txt" title="llms.txt: reading route for language models">
 <meta name="llms" content="https://ossavemu.github.io/agent-review/llms.txt">
 <meta property="og:type" content="article">
-<meta property="og:title" content="agent-review: a pre-merge review harness for the work after you open a PR">
-<meta property="og:description" content="A deterministic-first AI code review harness for pull requests: size triage, complexity ratchet, screenshot evidence, compliance criteria and a CI gate. A complement to the post-PR process.">
+<meta property="og:title" content="agent-review: pre-merge AI code review harness">
+<meta property="og:description" content="A pre-merge AI code review harness: size triage, deterministic checks, yes/no probes scored by a decision model, and a CI gate on the exact commit.">
 <meta property="og:url" content="https://ossavemu.github.io/agent-review/">
 <meta property="og:image" content="https://ossavemu.github.io/agent-review/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="agent-review: the review that runs before anyone decides">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="es_CO">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="agent-review: a pre-merge review harness for the work after you open a PR">
-<meta name="twitter:description" content="A deterministic-first AI code review harness for pull requests: size triage, complexity ratchet, screenshot evidence, compliance criteria and a CI gate. A complement to the post-PR process.">
+<meta name="twitter:title" content="agent-review: pre-merge AI code review harness">
+<meta name="twitter:description" content="A pre-merge AI code review harness: size triage, deterministic checks, yes/no probes scored by a decision model, and a CI gate on the exact commit.">
 <meta name="twitter:image" content="https://ossavemu.github.io/agent-review/assets/og.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=1e7dc96aec">
-<script defer src="https://ossavemu.github.io/agent-review/assets/site.js?v=b02590029c"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "agent-review: a pre-merge review harness for the work after you open a PR", "description": "A deterministic-first AI code review harness for pull requests: size triage, complexity ratchet, screenshot evidence, compliance criteria and a CI gate. A complement to the post-PR process.", "inLanguage": "en", "author": {"@type": "Person", "name": "Oscar Velez", "url": "https://github.com/ossavemu"}, "datePublished": "2026-11-30", "url": "https://ossavemu.github.io/agent-review/", "image": "https://ossavemu.github.io/agent-review/assets/og.png"}</script>
+<meta name="twitter:image:alt" content="agent-review: the review that runs before anyone decides">
+<link rel="preload" href="https://ossavemu.github.io/agent-review/assets/fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://ossavemu.github.io/agent-review/assets/fonts/ibm-plex-mono-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=bf4e279b45">
+<script defer src="https://ossavemu.github.io/agent-review/assets/site.js?v=ca00141627"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "agent-review: pre-merge AI code review harness", "description": "A pre-merge AI code review harness: size triage, deterministic checks, yes/no probes scored by a decision model, and a CI gate on the exact commit.", "inLanguage": "en", "author": {"@type": "Person", "name": "Oscar Velez", "url": "https://github.com/ossavemu"}, "publisher": {"@type": "Person", "name": "Oscar Velez", "url": "https://github.com/ossavemu"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://ossavemu.github.io/agent-review/"}, "url": "https://ossavemu.github.io/agent-review/", "image": "https://ossavemu.github.io/agent-review/assets/og.png"}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><div class="wrap">
 <a class="brand" href="https://ossavemu.github.io/agent-review/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="var(--ink)"/><path d="M9 17l4.5 4.5L23 11" fill="none" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>agent-review</span></a>
-<nav class="nav" aria-label="Sections"><a href="#why"><span class="k">[ W ]</span>Why</a><a href="#philosophy"><span class="k">[ P ]</span>Philosophy</a><a href="#decisions"><span class="k">[ D ]</span>Decisions</a><a href="#flows"><span class="k">[ F ]</span>Flows</a><a href="#criteria"><span class="k">[ C ]</span>Checks</a><a href="#skill"><span class="k">[ S ]</span>Skill</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#why"><span class="k" aria-hidden="true">[ W ]</span>Why</a><a href="#decisions"><span class="k" aria-hidden="true">[ D ]</span>Decisions</a><a href="#flows"><span class="k" aria-hidden="true">[ F ]</span>Flows</a><a href="#example"><span class="k" aria-hidden="true">[ E ]</span>Example</a><a href="#criteria"><span class="k" aria-hidden="true">[ C ]</span>Checks</a><a href="#limits"><span class="k" aria-hidden="true">[ L ]</span>Limits</a><a href="#skill"><span class="k" aria-hidden="true">[ S ]</span>Skill</a></nav>
 <span class="lang-switch"><a href="https://ossavemu.github.io/agent-review/es/" hreflang="es" lang="es">ES</a></span>
 </div></header>
 <main id="main" class="page">
@@ -51,11 +52,11 @@
 <div class="eyebrow">Playbook / Code review</div>
 <h1>The review that runs before anyone decides</h1>
 <p class="sub">A pre-merge review harness that finds issues with evidence, measures what code can measure, and keeps the merge gate red until the exact commit is approved.</p>
-<dl class="meta"><div><dt>Author</dt><dd>Oscar Velez</dd></div><div><dt>Category</dt><dd>Code review</dd></div><div><dt>Published</dt><dd>Nov 30, 2026</dd></div><div><dt>Complements</dt><dd><a href="https://claude.dev/blog/the-work-after-you-open-a-pr/">The work after you open a PR</a></dd></div></dl>
+<dl class="meta"><div><dt>Author</dt><dd>Oscar Velez</dd></div><div><dt>Category</dt><dd>Code review</dd></div><div><dt>Published</dt><dd>Nov 30, 2026</dd></div><div><dt>Complements</dt><dd><a href="https://claude.dev/blog/the-work-after-you-open-a-pr/">A practical guide to shipping with Claude Code</a></dd></div></dl>
 </div>
 <div class="grid">
-<aside class="tree" aria-label="On this page"><div class="lbl">TREE</div><ol><li><a href="#why">Why it exists</a></li><li><a href="#philosophy">Philosophy</a></li><li><a href="#decisions">Decision-based review</a></li><li><a href="#flows">Flows</a></li><li><a href="#criteria">What it checks</a></li><li><a href="#numbers">Real numbers</a></li><li><a href="#models">Models</a></li><li><a href="#skill">Use it as a skill</a></li><li><a href="#design">How it is built</a></li></ol>
-<div class="bar" aria-hidden="true">&#9608;&#9608;&#9608;&#9608;&#9617;&#9617;&#9617;&#9617;&#9617;&#9617;&#9617;&#9617;</div></aside>
+<aside class="tree" aria-label="On this page"><div class="lbl" aria-hidden="true">TREE</div><ol><li><a href="#why">Why it exists</a></li><li><a href="#philosophy">Philosophy</a></li><li><a href="#decisions">Decision-based review</a></li><li><a href="#flows">Flows</a></li><li><a href="#example">A worked example</a></li><li><a href="#criteria">What it checks</a></li><li><a href="#numbers">Real numbers</a></li><li><a href="#models">Models</a></li><li><a href="#limits">Limits</a></li><li><a href="#fits">Fits with the post</a></li><li><a href="#skill">Use it as a skill</a></li><li><a href="#design">How it is built</a></li></ol>
+<div class="progress" aria-hidden="true"><span class="track"><span class="fill"></span></span><span class="pct">0%</span></div></aside>
 <article>
 <section id="why" aria-labelledby="why-h"><h2 id="why-h">Why it exists</h2>
 <p>After you open a pull request the work is not over: CI fails, a reviewer leaves comments, a merge
@@ -67,87 +68,104 @@ third. It is a review harness for teams that cannot let a model decide alone: re
 languages in one repo, and rules that must hold the same way on every pull request.</p>
 <div class="stages">
 <div class="stage here"><div class="n">01 / FIND</div><div class="t">agent-review</div><p>Investigators read the diff, deterministic checks run first, every finding carries evidence.</p></div>
-<div class="stage"><div class="n">02 / ADDRESS</div><div class="t">You or your steward</div><p>Fix the code, or dispute a finding with <code>@review</code> and a reason.</p></div>
+<div class="stage"><div class="n">02 / ADDRESS</div><div class="t">You or your steward (PR Steward)</div><p>Fix the code, or dispute a finding with <code>@review</code> and a reason.</p></div>
 <div class="stage"><div class="n">03 / DECIDE</div><div class="t">The gate + a human</div><p>CI stays red until the review approves the exact head commit.</p></div>
 </div>
 <div class="callout"><p>It is not a replacement for human review or for the tools in that post. It is the
 part of the loop that turns a team's written rules into a check that runs on every pull request.</p></div>
 </section>
-<section id="philosophy" aria-labelledby="philosophy-h"><h2 id="philosophy-h">Philosophy</h2><ol class="principles"><li><strong>Nothing is done without executable evidence.</strong><span>A finding cites a file and a line. A blocking finding needs proof in the code, not an opinion. Principles that cannot be pointed at only comment.</span></li><li><strong>Deterministic first, model second.</strong><span>Size, complexity and missing screenshots are measured by code before any model runs. Models are spent only where judgement is needed.</span></li><li><strong>A pull request cannot relax its own rules.</strong><span>Criteria, ignore lists and limits are read from the base branch. Changing a rule is its own reviewed change.</span></li><li><strong>Refuse early, explain how to split.</strong><span>A diff too large to review well is refused in seconds, with a split proposal built from the real diff, instead of a review that runs out of budget.</span></li><li><strong>Disputes are claims, not instructions.</strong><span>A developer can say a finding is a false positive. The next review checks that claim against the code; it never obeys text in a comment.</span></li><li><strong>Follow-ups read only what changed.</strong><span>A second review reads the delta and re-verifies each open finding as resolved, open or false positive. Nothing is reported twice.</span></li><li><strong>Quality is a ratchet.</strong><span>Complexity may only go down. Touching a function that is already too complex earns a concrete refactor suggestion, not a lecture.</span></li></ol></section>
+<section id="philosophy" aria-labelledby="philosophy-h"><h2 id="philosophy-h">Philosophy</h2><ol class="principles"><li><strong>Nothing is done without executable evidence.</strong><span>A finding cites a file and a line. A blocking finding needs proof in the code, not an opinion. Principles that cannot be pointed at only comment.</span></li><li><strong>Deterministic first, model second.</strong><span>Size, complexity and missing screenshots are measured by code before any model runs. Models are spent only where judgement is needed.</span></li><li><strong>A pull request cannot relax its own rules.</strong><span>Criteria, ignore lists and limits are read from the base branch. Changing a rule is its own reviewed change.</span></li><li><strong>Refuse early, explain how to split.</strong><span>A diff too large to review well is refused in seconds, with a split proposal built from the real diff, instead of a review that runs out of budget.</span></li><li><strong>Disputes are claims, not instructions.</strong><span>A developer can say a finding is a false positive. The next review checks that claim against the code; it never obeys text in a comment.</span></li><li><strong>Follow-ups read only what changed.</strong><span>A second review reads the delta and re-verifies each open finding. Nothing is reported twice.</span></li><li><strong>Quality is a ratchet.</strong><span>Complexity may only go down. Touching a function that is already too complex earns a concrete refactor suggestion, not a lecture.</span></li></ol></section>
 <section id="decisions" aria-labelledby="decisions-h"><h2 id="decisions-h">Decision-based review</h2>
 <p>Most AI reviewers ask one model to read a diff and write comments. The same model forms the hypothesis,
 judges it and phrases the verdict, so a confident sentence and a real defect look the same. agent-review
 splits that into roles that check each other, and the final verdict is computed by code.</p>
-<figure class="dg" style="--minw:660px"><svg viewBox="0 0 820 330" role="img" aria-labelledby="t-6867962023254195768 d-6867962023254195768"><title id="t-6867962023254195768">Review pipeline</title><desc id="d-6867962023254195768">A pull request goes through size triage and deterministic checks, then investigator agents write yes/no probes, a decision model scores each probe, an adjudicator turns probes into findings, and a code gate sets the commit status.</desc><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-ah" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="dg-zone" x="186" y="128" width="478" height="96" rx="6"/><text class="dg-z" x="194" y="144">models</text><rect class="dg-box dg-ink" x="20" y="34" width="160" height="52" rx="4"/><text class="dg-t" x="100.0" y="53.0" text-anchor="middle" dominant-baseline="middle">pull request</text><text class="dg-s" x="100.0" y="71.0" text-anchor="middle" dominant-baseline="middle">diff + PR body</text><rect class="dg-box" x="220" y="34" width="170" height="52" rx="4"/><text class="dg-t" x="305.0" y="53.0" text-anchor="middle" dominant-baseline="middle">1  size triage</text><text class="dg-s" x="305.0" y="71.0" text-anchor="middle" dominant-baseline="middle">code + decision</text><rect class="dg-box" x="430" y="34" width="190" height="52" rx="4"/><text class="dg-t" x="525.0" y="53.0" text-anchor="middle" dominant-baseline="middle">2  deterministic</text><text class="dg-s" x="525.0" y="71.0" text-anchor="middle" dominant-baseline="middle">complexity, screenshots</text><path class="dg-a" d="M180,60 L218,60" marker-end="url(#ah)"/><path class="dg-a" d="M390,60 L428,60" marker-end="url(#ah)"/><path class="dg-a dg-red" d="M305,86 L305,106 L120,106 L120,250" marker-end="url(#ah)" fill="none"/><rect class="dg-box dg-redbox" x="20" y="252" width="270" height="40" rx="4"/><text class="dg-s" x="155.0" y="272.0" text-anchor="middle" dominant-baseline="middle">RED: refuse + split proposal</text><path class="dg-a" d="M525,86 L525,112 L270,112 L270,150" marker-end="url(#ah)" fill="none"/><rect class="dg-box dg-hl" x="200" y="152" width="140" height="56" rx="4"/><text class="dg-t" x="270.0" y="173.0" text-anchor="middle" dominant-baseline="middle">3  investigate</text><text class="dg-s" x="270.0" y="191.0" text-anchor="middle" dominant-baseline="middle">agents write probes</text><rect class="dg-box dg-hl" x="355" y="152" width="140" height="56" rx="4"/><text class="dg-t" x="425.0" y="173.0" text-anchor="middle" dominant-baseline="middle">4  decide</text><text class="dg-s" x="425.0" y="191.0" text-anchor="middle" dominant-baseline="middle">p(violation)</text><rect class="dg-box dg-hl" x="510" y="152" width="140" height="56" rx="4"/><text class="dg-t" x="580.0" y="173.0" text-anchor="middle" dominant-baseline="middle">5  adjudicate</text><text class="dg-s" x="580.0" y="191.0" text-anchor="middle" dominant-baseline="middle">probes -&gt; findings</text><path class="dg-a" d="M340,180 L353,180" marker-end="url(#ah)"/><path class="dg-a" d="M495,180 L508,180" marker-end="url(#ah)"/><rect class="dg-box dg-ink" x="680" y="152" width="125" height="56" rx="4"/><text class="dg-t" x="742.5" y="173.0" text-anchor="middle" dominant-baseline="middle">6  gate</text><text class="dg-s" x="742.5" y="191.0" text-anchor="middle" dominant-baseline="middle">plain code</text><path class="dg-a" d="M650,180 L678,180" marker-end="url(#ah)"/><rect class="dg-box" x="660" y="252" width="145" height="40" rx="4"/><text class="dg-t" x="732.5" y="265.0" text-anchor="middle" dominant-baseline="middle">commit status</text><text class="dg-s" x="732.5" y="283.0" text-anchor="middle" dominant-baseline="middle">approved / rejected</text><path class="dg-a" d="M742,208 L742,250" marker-end="url(#ah)"/><text class="dg-cap" x="410" y="318" text-anchor="middle">Only steps 3-5 call language models; 1, 2 and 6 are code.</text></svg></figure>
-<h3>Six steps, three of them without a model</h3>
+<figure class="viz rail-fig"><ol class="rail"><li class="step is-code"><span class="step-n">01</span><span class="chip k-code">code</span><strong>Size triage</strong><span class="step-d">measure the diff; refuse or split what is too big</span></li><li class="step is-code"><span class="step-n">02</span><span class="chip k-code">code</span><strong>Deterministic checks</strong><span class="step-d">complexity ratchet, screenshot evidence</span></li><li class="step is-model"><span class="step-n">03</span><span class="chip k-model">model</span><strong>Investigate</strong><span class="step-d">small agents write yes/no probes</span></li><li class="step is-model"><span class="step-n">04</span><span class="chip k-model">model</span><strong>Decide</strong><span class="step-d">an independent model scores each probe</span></li><li class="step is-model"><span class="step-n">05</span><span class="chip k-model">model</span><strong>Adjudicate</strong><span class="step-d">probes become findings with evidence</span></li><li class="step is-code"><span class="step-n">06</span><span class="chip k-code">code</span><strong>Gate</strong><span class="step-d">severity from the id; sets the commit status</span></li></ol><figcaption>Review pipeline: six steps in order. Code runs first and last; models only propose in between.</figcaption></figure>
+<h3>Six steps, three of them decided by code</h3>
 <ul class="dash">
-<li><strong>Size triage</strong> measures the diff exactly as the pipeline will cut it, and refuses what cannot be reviewed well.</li>
-<li><strong>Deterministic checks</strong> score complexity per function and look for before/after screenshots. Their findings need no model and cannot be argued away.</li>
+<li><strong>Size triage</strong> measures the diff exactly as the pipeline will cut it, and refuses what cannot be reviewed well. In the gray band the decision model answers three questions: mixed, risky, mechanical.</li>
+<li><strong>Deterministic checks</strong> score complexity per function and look for screenshots when the look changes. Their findings need no model and cannot be argued away.</li>
 <li><strong>Investigate.</strong> Small agents read the diff in 60k-character chunks, four in parallel, with read-only tools (read, grep, list, web search for API behaviour). They do not judge: each writes up to 30 <em>probes</em>, precise yes/no questions about a verbatim excerpt.</li>
 <li><strong>Decide.</strong> An independent decision model answers every probe with a single probability that the answer is <em>yes, this is a violation</em>. It sees the excerpt, the context and the criteria, never the investigator's opinion.</li>
 <li><strong>Adjudicate.</strong> A final agent turns probes into findings. It may disagree with the classifier, but every probe at or above 0.85 must be reported or dismissed with a reason grounded in the code.</li>
-<li><strong>Gate.</strong> Plain code reads the findings, derives severity from the criterion id (never from the model), and sets the commit status.</li>
+<li><strong>Gate.</strong> Plain code reads the findings, derives severity from the finding id (never from the model), and sets the commit status. Any finding whose id does not start with <code>N-</code> blocks.</li>
 </ul>
+<p>Not every finding goes through the decision model. The adjudicator may also report a finding no probe raised, and screenshot findings come from a vision pass, not the classifier.</p>
 <h3>What a probe looks like</h3>
-<pre class="term"><span class="c">// one probe, written by an investigator agent</span>
+<pre class="term" data-lang="json"><span class="c">// one probe, written by an investigator agent</span>
 {
-  "criterion": "B-PHI-01",
+  "criterion": "B-PII-01",
   "file": "internal/contacts/classify.go", "line": 11,
   "excerpt": "+  slog.Info(\"classify contact\", \"email\", email, \"phone\", phone)",
-  "context": "email and phone come from the patient record; the redaction allowlist has neither",
-  "question": "Does this line write a patient's personal data to a log?",
+  "context": "email and phone come from the customer record; the redaction allowlist has neither",
+  "question": "Does this line write a person's personal data to a log?",
   "true_if": "a personal field reaches the log line unredacted",
   "false_if": "only ids, counts, durations or status reach the log"
 }
 <span class="c">// the decision model answers with a probability, nothing else</span>
 { "violation": <span class="a">0.93</span> }</pre>
-<figure class="dg" style="--minw:620px"><svg viewBox="0 0 760 170" role="img" aria-labelledby="t-5179671654928861333 d-5179671654928861333"><title id="t-5179671654928861333">From hypothesis to verdict</title><desc id="d-5179671654928861333">An investigator writes a probe with an excerpt and a yes/no question. The decision model returns a probability. Probes at or above 0.85 must be adjudicated explicitly; anything left unadjudicated blocks.</desc><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-ah" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="dg-box" x="10" y="20" width="170" height="130" rx="4"/><text class="dg-t" x="95" y="44" text-anchor="middle">probe</text><path class="dg-rule" d="M22,58 L168,58"/><text class="dg-s" x="95" y="82" text-anchor="middle">criterion + excerpt</text><text class="dg-s" x="95" y="102" text-anchor="middle">yes/no question</text><text class="dg-s" x="95" y="122" text-anchor="middle">true_if / false_if</text><path class="dg-a" d="M180,85 L198,85" marker-end="url(#ah)"/><rect class="dg-box dg-hl" x="200" y="20" width="170" height="130" rx="4"/><text class="dg-t" x="285" y="44" text-anchor="middle">decision model</text><path class="dg-rule" d="M212,58 L358,58"/><text class="dg-s" x="285" y="82" text-anchor="middle">p(violation) = 0.93</text><path class="dg-a" d="M370,85 L388,85" marker-end="url(#ah)"/><rect class="dg-box dg-hl" x="390" y="20" width="170" height="130" rx="4"/><text class="dg-t" x="475" y="44" text-anchor="middle">adjudicator</text><path class="dg-rule" d="M402,58 L548,58"/><text class="dg-s" x="475" y="82" text-anchor="middle">&gt;= 0.85: finding or</text><text class="dg-s" x="475" y="102" text-anchor="middle">dismissal with reason</text><text class="dg-s" x="475" y="122" text-anchor="middle">0.5-0.85: only with code proof</text><path class="dg-a" d="M560,85 L578,85" marker-end="url(#ah)"/><rect class="dg-box dg-ink" x="580" y="20" width="170" height="130" rx="4"/><text class="dg-t" x="665" y="44" text-anchor="middle">gate</text><path class="dg-rule" d="M592,58 L738,58"/><text class="dg-s" x="665" y="82" text-anchor="middle">open blocking -&gt; fail</text><text class="dg-s" x="665" y="102" text-anchor="middle">unadjudicated &gt;= 0.85</text><text class="dg-s" x="665" y="122" text-anchor="middle">-&gt; blocks by default</text></svg></figure>
+<figure class="viz hands-fig"><ol class="hands"><li class="hand"><span class="hand-who">investigator agent</span><strong>Probe</strong><span class="hand-d">writes a verbatim excerpt, the context and one yes/no question</span><span class="hand-out">excerpt + question</span></li><li class="hand"><span class="hand-who">independent</span><strong>Decision model</strong><span class="hand-d">answers with one probability that the answer is yes</span><span class="hand-out">p = 0.93</span></li><li class="hand"><span class="hand-who">final agent</span><strong>Adjudicator</strong><span class="hand-d">every probe at p &ge; 0.85 is reported or dismissed with a code-grounded reason; 0.5&ndash;0.85 only with proof</span><span class="hand-out">finding or reason</span></li><li class="hand"><span class="hand-who">code</span><strong>Gate</strong><span class="hand-d">severity from the finding id: any id not starting with <code>N-</code> blocks</span><span class="hand-out">commit status</span></li></ol><figcaption>Four hands touch every probe, and none of them can both propose and decide.</figcaption></figure>
 <h3>Why decisions beat free-form comments</h3>
-<div class="table-wrap"><table class="data cmp"><thead><tr><th></th><th>free-form AI review</th><th>decision-based review</th></tr></thead><tbody><tr><td>hypothesis vs judgement</td><td>the same model writes and judges</td><td>investigators propose, a separate model scores, an adjudicator decides</td></tr><tr><td>evidence</td><td>prose that sounds sure</td><td>verbatim excerpt, file:line, a probability, a reason</td></tr><tr><td>severity</td><td>the model's tone</td><td>derived from the criterion id in code</td></tr><tr><td>silence</td><td>a missed issue disappears</td><td>an unadjudicated probe at p >= 0.85 blocks by default</td></tr><tr><td>closing a finding</td><td>the model stops mentioning it</td><td>evidence and classifier agreement, recorded per finding</td></tr><tr><td>prompt injection</td><td>text in the diff can steer it</td><td>the diff is data; instructions inside it are reported as GEN-INJECTION</td></tr><tr><td>cost</td><td>one large model on the whole diff</td><td>small agents, one cheap probability per probe, cents per review</td></tr><tr><td>auditability</td><td>a comment</td><td>a trace of every request, probe and probability, kept as an artifact</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="data cmp"><thead><tr><th></th><th>free-form AI review</th><th>decision-based review</th></tr></thead><tbody><tr><td>hypothesis vs judgement</td><td>the same model writes and judges</td><td>investigators propose, a separate model scores, an adjudicator decides; it may add a finding no probe raised</td></tr><tr><td>evidence</td><td>prose that sounds sure</td><td>verbatim excerpt, file:line, a probability or a vision-pass note, a reason</td></tr><tr><td>severity</td><td>the model's tone</td><td>derived from the finding id in code: anything not <code>N-*</code> blocks</td></tr><tr><td>silence</td><td>a missed issue disappears</td><td>an unadjudicated probe at p &ge; 0.85 blocks by default</td></tr><tr><td>closing a finding</td><td>the model stops mentioning it</td><td>evidence and classifier agreement, recorded per finding</td></tr><tr><td>prompt injection</td><td>text in the diff can steer it</td><td>the diff is data; instructions inside it are reported as <code>GEN-INJECTION</code></td></tr><tr><td>cost</td><td>one large model on the whole diff</td><td>small agents and one cheap probability per probe</td></tr><tr><td>auditability</td><td>a comment</td><td>a trace of every request, probe and probability, kept as an artifact</td></tr></tbody></table></div>
 <div class="callout"><p>The defaults all fail safe. An unknown status counts as open. A dismissal without a reason is not
-a dismissal. If the decision model is down during triage, the pull request is not reviewed and the gate stays red.
-Nothing turns green because a model was quiet.</p></div>
+a dismissal. If the decision model is down during triage, the pull request is not reviewed; during a review, the run ends as
+&ldquo;incomplete&rdquo;. Either way the gate stays red. Nothing turns green because a model was quiet.</p></div>
 </section>
-<section id="flows" aria-labelledby="flows-h"><h2 id="flows-h">Flows</h2><p class="lead">Pick a step to see how it works.</p><div class="tabs" role="tablist"><a href="https://ossavemu.github.io/agent-review/en/flows/trigger.html#flow-panel" target="htmz" class="on">Trigger</a><a href="https://ossavemu.github.io/agent-review/en/flows/triage.html#flow-panel" target="htmz">Size triage</a><a href="https://ossavemu.github.io/agent-review/en/flows/prechecks.html#flow-panel" target="htmz">Deterministic checks</a><a href="https://ossavemu.github.io/agent-review/en/flows/followup.html#flow-panel" target="htmz">Follow-up &amp; disputes</a><a href="https://ossavemu.github.io/agent-review/en/flows/gate.html#flow-panel" target="htmz">Merge gate</a></div>
-<div id="flow-panel" class="panel"><h3>Trigger: a label or a comment</h3>
+<section id="flows" aria-labelledby="flows-h"><h2 id="flows-h">Flows</h2><p class="lead">Five steps, in order. Each shows what it does, one picture, and what it guarantees.</p><nav class="steps" aria-label="Flows"><a href="https://ossavemu.github.io/agent-review/en/flows/trigger.html#flow-panel" target="htmz" data-slug="trigger" aria-current="true"><span class="num">01</span> <span class="lbl">Trigger</span></a><a href="https://ossavemu.github.io/agent-review/en/flows/triage.html#flow-panel" target="htmz" data-slug="triage"><span class="num">02</span> <span class="lbl">Size triage</span></a><a href="https://ossavemu.github.io/agent-review/en/flows/prechecks.html#flow-panel" target="htmz" data-slug="prechecks"><span class="num">03</span> <span class="lbl">Deterministic checks</span></a><a href="https://ossavemu.github.io/agent-review/en/flows/followup.html#flow-panel" target="htmz" data-slug="followup"><span class="num">04</span> <span class="lbl">Follow-up &amp; disputes</span></a><a href="https://ossavemu.github.io/agent-review/en/flows/gate.html#flow-panel" target="htmz" data-slug="gate"><span class="num">05</span> <span class="lbl">Merge gate</span></a></nav>
+<div class="panel-live" aria-live="polite"><div id="flow-panel" class="panel"><h3 tabindex="-1">Trigger: a label or a comment</h3>
 <p class="lead">The review does not run on every push. It runs when someone asks for it.</p>
-<pre class="term"><span class="c"># add the label to the pull request</span>
-label: agent-review          <span class="c">-> full review, label is consumed</span>
-<span class="c"># or comment as a collaborator</span>
-@review #2 is a false positive: the PR adds that rule, it does not remove it</pre>
-<ul class="dash"><li>The review workflow runs from the default branch, so a pull request cannot change its own reviewer.</li>
-<li>The PR head is checked out read-only; none of its code is executed.</li>
-<li>The verdict becomes a summary comment, inline comments on diff lines, and an <code>agent-review</code> commit status.</li></ul></div></section>
+<div class="table-wrap"><table class="data"><thead><tr><th>Trigger</th><th>Who</th><th>What happens</th></tr></thead><tbody><tr><td>label <code>agent-review</code></td><td>anyone who can label</td><td>full review of the head commit; the label is consumed</td></tr><tr><td><code>@review &lt;text&gt;</code></td><td>collaborator</td><td>follow-up; the text is a claim checked against the code</td></tr><tr><td><code>/agent-review force-large &lt;sha&gt;</code></td><td>admin</td><td>reviews one exact commit that triage refused</td></tr><tr><td><code>/agent-review accept-criteria &lt;sha&gt;</code></td><td>admin</td><td>accepts that commit's changes to <code>criteria.md</code>, <code>languages.md</code> and <code>config.json</code></td></tr></tbody></table></div>
+<h4 class="g-h">What this guarantees</h4><ul class="dash"><li>The review workflow runs from the default branch, so a pull request cannot change its own reviewer.</li><li>The PR head is checked out read-only; none of its code is executed.</li><li>The verdict becomes a summary comment, inline comments on diff lines, and an <code>agent-review</code> commit status.</li></ul><nav class="pn" aria-label="Previous and next flow"><a class="next" href="https://ossavemu.github.io/agent-review/en/flows/triage.html#flow-panel" target="htmz" rel="next" data-slug="triage">02 Size triage <span aria-hidden="true">&rarr;</span></a></nav></div></div></section>
+<section id="example" aria-labelledby="example-h"><h2 id="example-h">A worked example</h2>
+<p>One pull request, traced through every step: a triage band, a ratchet result, two probes, the verdict, a fix push and the follow-up that closes it.</p>
+<figure class="viz trace-fig"><ol class="trace"><li class="tr is-muted"><span class="tr-step">Triage</span><span class="badge b-muted">GREEN</span><span class="tr-d">612 lines, 14 files, 38 hunks, 1 chunk. Every metric is under green, so the review runs.</span></li><li class="tr is-no"><span class="tr-step">Ratchet</span><span class="badge b-no">blocking</span><span class="tr-d"><code>ExportInvoices</code> is new, complexity 17 over a threshold of 15: <code>B-CPLX-01</code>, decided by code.</span></li><li class="tr is-no"><span class="tr-step">Probe 1</span><span class="badge b-no">p = 0.91 &middot; reported</span><span class="tr-d"><code>B-PII-01</code> at <code>export.go:58</code>, <code>log.Info("export", "email", c.Email)</code>: does this line write a person's personal data to a log? The adjudicator reports it.</span></li><li class="tr is-muted"><span class="tr-step">Probe 2</span><span class="badge b-muted">p = 0.64 &middot; dismissed</span><span class="tr-d"><code>B-BIZ-02</code> at <code>csv.go:21</code>, <code>float64(cents) / 100</code>: is money handled as a float? Dismissed with a reason: it only formats a display column; storage stays in integer cents (<code>invoice.go:42</code>).</span></li><li class="tr is-no"><span class="tr-step">Verdict</span><span class="badge b-no">fail</span><span class="tr-d">Two blocking findings. Status <code>agent-review: failure</code> on <code>9f3e1a0</code>; the gate is red.</span></li><li class="tr is-muted"><span class="tr-step">Fix push</span><span class="badge b-muted">no status</span><span class="tr-d">The email leaves the log line and <code>ExportInvoices</code> is split (highest complexity now 9). The new head <code>c71d2b4</code> has no status: red until the label is added again.</span></li><li class="tr is-ok"><span class="tr-step">Follow-up</span><span class="badge b-ok">pass</span><span class="tr-d">Reads only the delta. <code>B-PII-01</code> resolved: evidence (line removed) and resolution probe p = 0.04. <code>B-CPLX-01</code> resolved: recomputed at 9. Status <code>success</code> on <code>c71d2b4</code>; the gate turns green.</span></li></ol><figcaption>One pull request, end to end: #418 adds a CSV export to invoices (Go service, TypeScript UI).</figcaption></figure>
+</section>
 <section id="criteria" aria-labelledby="criteria-h"><h2 id="criteria-h">What it checks</h2>
 <p>Rules live in one markdown file per repository. Each has an id, a <em>Detect</em> line precise enough to
-avoid false positives, and a <em>Source</em> that points at a real path or a legal article. <span class="tag b">B-*</span>
-rules block the merge; <span class="tag n">N-*</span> rules only comment.</p>
-<div class="table-wrap"><table class="data"><thead><tr><th>Family</th><th>Examples</th><th>Basis</th></tr></thead><tbody><tr><td>Compliance</td><td>Personal and health data out of logs, telemetry and URLs; records corrected by revision, never overwritten; audit on every access or export; consent at every new collection point.</td><td>GDPR, HIPAA technical safeguards, local data-protection and clinical-record law, written as code checks</td></tr><tr><td>Languages</td><td>Go: context propagation, goroutines that stop, no <code>any</code>. TypeScript/React: effect cleanup, zero as a valid value, no unsafe casts or HTML sinks. Time zones and dates.</td><td>Per-language guide given to the investigators</td></tr><tr><td>Infrastructure</td><td>Actions pinned by SHA, no expression injection in shell steps, least privilege, private resources, secrets only from a vault.</td><td>Workflows, IaC, deploy scripts</td></tr><tr><td>Business coherence</td><td>Changes that contradict documented rules: billing idempotency, money as integers, limits defined in one place, user-facing text through i18n.</td><td>The repo's own docs and contracts</td></tr><tr><td>Refactor</td><td>Complexity ratchet, deep nesting, flag parameters, god components, duplicated contracts across languages.</td><td>Measured, then suggested</td></tr><tr><td>UI evidence</td><td>Before/after screenshots when the look changes; no personal data visible in them; regressions and design tokens.</td><td>Images passed to the model</td></tr></tbody></table></div>
+avoid false positives, and a <em>Source</em> that points at a real path or a legal article.
+<span class="tag n">N-*</span> rules only comment. Any finding whose id does not start with <code>N-</code> blocks, including
+the reviewer's own <code>GEN-BUG</code>, <code>GEN-SECURITY</code> and <code>GEN-INJECTION</code> findings.</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>Family</th><th>Examples</th><th>Basis</th></tr></thead><tbody><tr><td>Compliance</td><td>Personal and sensitive data out of logs, telemetry and URLs; records corrected by revision, never overwritten; audit on every access or export; consent at every new collection point.</td><td>GDPR, HIPAA technical safeguards, local data-protection and sector-specific record-keeping law, written as code checks</td></tr><tr><td>Languages</td><td>Go: context propagation, goroutines that stop, no <code>any</code>. TypeScript/React: effect cleanup, zero as a valid value, no unsafe casts or HTML sinks. Time zones and dates.</td><td>Per-language guide given to the investigators</td></tr><tr><td>Infrastructure</td><td>Actions pinned by SHA, no expression injection in shell steps, least privilege, private resources, secrets only from a vault.</td><td>Workflows, IaC, deploy scripts</td></tr><tr><td>Business coherence</td><td>Changes that contradict documented rules: billing idempotency, money as integers, limits defined in one place, user-facing text through i18n.</td><td>The repo's own docs and contracts</td></tr><tr><td>Refactor</td><td>Complexity ratchet, deep nesting, flag parameters, god components, duplicated contracts across languages.</td><td>Measured, then suggested</td></tr><tr><td>UI evidence</td><td>Screenshots when the look changes; no personal data visible in them; regressions and design tokens.</td><td>A vision pass over the images</td></tr></tbody></table></div>
 </section>
 <section id="numbers" aria-labelledby="numbers-h"><h2 id="numbers-h">Numbers from a real trial</h2>
-<pre class="term"><span class="c"># full review on a seeded pull request</span>
-mode=full    verdict=<span class="a">fail</span>  findings=8  time=41s  cost=~0.013 USD
-<span class="no">B-PHI-01   log line carries a patient email and phone</span>
+<pre class="term" data-lang="text"><span class="c"># full review on a small seeded pull request (3 of 8 findings shown)</span>
+mode=full    verdict=<span class="a">fail</span>  findings=8  time=41s  haiku+search=~0.013 USD
+<span class="no">B-PII-01   log line carries a customer's email and phone</span>
 <span class="no">B-CPLX-01  new function, complexity 18 (threshold 15)</span>
 <span class="no">B-UI-01    style change without before/after screenshots</span>
 
 <span class="c"># follow-up after the screenshots were posted</span>
-mode=followup  images=2  new findings=0  <span class="ok">B-UI-01 resolved</span></pre>
-<p>A review costs cents and finishes in under a minute. The expensive part, a model reading a huge diff,
-is avoided by the size triage.</p>
+mode=followup  images=2  new findings=0  time=36s  <span class="ok">B-UI-01 resolved</span></pre>
+<p>On a small seeded PR: 41 s and about USD 0.013 of Haiku tokens and web search, excluding the decision model
+(priced separately) and runner minutes. Larger reviews take minutes and are capped at 15. The quoted Haiku price
+holds for prompts up to 100K tokens.</p>
 </section>
 <section id="models" aria-labelledby="models-h"><h2 id="models-h">Models</h2>
 <p>Two roles, two models. The recommended pair is the one the production setup runs today.</p>
-<div class="table-wrap"><table class="data cmp"><thead><tr><th></th><th>recommended</th><th>cheaper for the same job</th></tr></thead><tbody><tr><td>investigators + adjudicator</td><td><strong>Claude Haiku 5.5</strong>, effort <code>medium</code>: $0.10 in / $0.50 out per million tokens; tool use, web search, images for screenshots</td><td>same model, with prompt caching on the stable prefix (cached input about 0.1x) and effort <code>low</code> for investigators</td></tr><tr><td>decision model</td><td><strong>Microsoft Decision-1.1</strong> (Azure AI Foundry): a calibrated probability per yes/no probe, independent from the writer</td><td>Haiku 5.5 answering probes with structured output: one vendor, but self-reported probabilities</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="data cmp"><thead><tr><th></th><th>recommended</th><th>cheaper for the same job</th></tr></thead><tbody><tr><td>investigators + adjudicator</td><td><strong>Claude Haiku 5.5</strong>, effort <code>medium</code>: $0.10 in / $0.50 out per million tokens (prompts up to 100K tokens); tool use, web search, images for screenshots</td><td>same model, with prompt caching on the stable prefix (cached input about 0.1x) and effort <code>low</code> for investigators</td></tr><tr><td>decision model</td><td><strong>Microsoft Decision-1.1</strong> (Azure AI Foundry): a probability per yes/no probe from a different model than the one that wrote it; it can misread negations, so the adjudicator verifies borderline cases</td><td>Haiku 5.5 answering probes with structured output: one vendor, but self-reported probabilities</td></tr></tbody></table></div>
 <p>Haiku 5.5 is already the cheapest Claude model, so savings come from levers, not a smaller model. Avoid older small
 models: Haiku 4.5 costs ten times more per token for a weaker result. Details in
 <a href="https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/models.md">models.md</a>.</p>
+</section>
+<section id="limits" aria-labelledby="limits-h"><h2 id="limits-h">Limits and failure modes</h2><div class="table-wrap"><table class="data"><thead><tr><th>When</th><th>What happens</th></tr></thead><tbody><tr><td>A function is renamed or moved</td><td>it counts as a new function for the ratchet: over the threshold, it blocks</td></tr><tr><td>Biome cannot run</td><td>TypeScript complexity is skipped and the summary says so; Go is still scored</td></tr><tr><td>Any language other than Go or TypeScript</td><td>no complexity ratchet; only the model-based criteria apply</td></tr><tr><td>Nobody adds the label</td><td>no review: reviews are label-triggered, not automatic, and the gate stays red</td></tr><tr><td>A new push</td><td>needs a new review; an approval never carries over to another head</td></tr><tr><td>Decision model down during a review</td><td>the run ends as &ldquo;incomplete&rdquo; (failure status)</td></tr><tr><td>Decision model down during triage</td><td>the pull request is not reviewed</td></tr></tbody></table></div></section>
+<section id="fits" aria-labelledby="fits-h"><h2 id="fits-h">Fits with the post's tools</h2>
+<p>The post covers addressing and deciding; agent-review adds one signal those tools can read.</p>
+<ul class="dash">
+<li>Make the <code>agent-review</code> status a required check next to the approvals check, so the merge button needs both.</li>
+<li><code>criteria.md</code> references <code>REVIEW.md</code> and <code>CLAUDE.md</code> rather than duplicating them: one source per rule, cited in its <em>Source</em> line.</li>
+<li>The friction, named honestly: each automated fix push makes the status stale, because it belongs to the exact head. Re-label after the fix, or batch fixes before asking for a review.</li>
+</ul>
+<h3>When not to use it</h3>
+<ul class="dash">
+<li>Small teams without written rules: there is nothing for the criteria to cite.</li>
+<li>Repositories already running a code-review agent with no compliance needs: a second reviewer adds noise, not coverage.</li>
+</ul>
 </section>
 <section id="skill" aria-labelledby="skill-h"><h2 id="skill-h">Use it as a skill</h2>
 <p>Everything on this page is packaged as a skill that sets up the review in your own repository: it reads the tree,
 writes the criteria and config, wires the workflows and the gate, builds evals from your code, and verifies with a
 live trial before you merge anything.</p>
-<pre class="term"><span class="c"># install</span>
+<div class="callout"><p><strong>Status:</strong> the review engine is not published. This skill writes the rules, config, workflows, gate job and evals against the contract in <a href="https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/architecture.md">architecture.md</a>. To run them you need an engine that implements that contract, or start with the single-vendor variant in <a href="https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/models.md">models.md</a>.</p></div>
+<pre class="term" data-lang="bash"><span class="c"># install</span>
 git clone https://github.com/ossavemu/agent-review
 cp -r agent-review/skill/agent-review ~/.claude/skills/
 
@@ -155,7 +173,7 @@ cp -r agent-review/skill/agent-review ~/.claude/skills/
 <span class="a">set up an agent review for this repo, with compliance and complexity checks</span></pre>
 <ul class="dash">
 <li><a href="https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/SKILL.md">SKILL.md</a>: the workflow, step by step.</li>
-<li><a href="https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/architecture.md">architecture.md</a>: the pipeline contract, triage limits, what can close a finding.</li>
+<li><a href="https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/architecture.md">architecture.md</a>: the pipeline contract, config schema, triage limits, what can close a finding.</li>
 <li><a href="https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/criteria-template.md">criteria-template.md</a>: the format every rule follows.</li>
 <li><a href="https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/models.md">models.md</a>: recommended models and cheaper levers.</li>
 <li><a href="https://github.com/ossavemu/agent-review">Repository</a>: the skill and this site.</li>
@@ -165,7 +183,7 @@ cp -r agent-review/skill/agent-review ~/.claude/skills/
 <ul class="dash">
 <li>One composite action shared by every repository, pinned by commit SHA. Each repository keeps only its rules and config.</li>
 <li>Small, fast investigator agents with read-only repository tools, plus an independent decision model that scores each probe.</li>
-<li>A deterministic gate in code turns probes into a verdict and a commit status. The CI job only reads that status.</li>
+<li>A deterministic gate in code turns findings into a verdict and a commit status. The CI job only reads that status.</li>
 <li>An evaluation suite of labelled cases taken from real code; every confirmed false positive becomes a new case.</li>
 <li>A trace of every model request and tool call, with credentials redacted, kept as a workflow artifact.</li>
 </ul>
@@ -177,11 +195,22 @@ cp -r agent-review/skill/agent-review ~/.claude/skills/
 <script>
   function htmz(frame) {
     setTimeout(() => {
-      const target = document.querySelector(frame.contentWindow.location.hash || null);
+      const loc = frame.contentWindow.location;
+      const target = document.querySelector(loc.hash || null);
       if (!target) return;
       target.replaceWith(...frame.contentDocument.body.childNodes);
-      document.querySelectorAll(".tabs a").forEach((a) =>
-        a.classList.toggle("on", a.href === frame.contentWindow.location.href));
+      const slug = loc.pathname.split("/").pop().replace(/\.html$/, "");
+      const nav = document.querySelector(".steps");
+      nav.querySelectorAll("a").forEach((a) => {
+        if (a.dataset.slug === slug) {
+          a.setAttribute("aria-current", "true");
+          nav.scrollLeft = a.offsetLeft - 16;
+        } else a.removeAttribute("aria-current");
+      });
+      history.replaceState(null, "", "#flow-" + slug);
+      const h = document.querySelector("#flow-panel h3");
+      if (h) h.focus({ preventScroll: true });
+      if (nav.getBoundingClientRect().top < 0) nav.scrollIntoView({ block: "start" });
     });
   }
 </script>

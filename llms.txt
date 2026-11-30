@@ -1,32 +1,45 @@
 # agent-review
 
-> A deterministic-first AI code review harness for pull requests: size triage, complexity ratchet, screenshot evidence, compliance criteria and a CI gate. A complement to the post-PR process.
+> A pre-merge AI code review harness: size triage, deterministic checks, yes/no probes scored by a decision model, and a CI gate on the exact commit.
 
-A static, bilingual (English/Spanish) explainer of a pre-merge AI code review harness: how pull requests are triaged by size, which checks are deterministic, how investigator agents write yes/no probes that an independent decision model scores, how an adjudicator and a code gate turn them into a verdict, and how follow-ups and disputes work. It complements the post-PR process in [A practical guide to shipping with Claude Code](https://claude.dev/blog/the-work-after-you-open-a-pr/). Independent personal project, not affiliated with Anthropic.
+A static, bilingual (English/Spanish) explainer of a pre-merge AI code review harness: how pull requests are triaged by size, which checks are deterministic, how investigator agents write yes/no probes that an independent decision model scores, how an adjudicator and a code gate turn them into a verdict, and how follow-ups and disputes work. It complements the post-PR process in [A practical guide to shipping with Claude Code](https://claude.dev/blog/the-work-after-you-open-a-pr/). The review engine itself is not published; the skill writes a repository's rules, config and workflows against a documented contract. Independent personal project, not affiliated with Anthropic.
 
-## Reading route (fastest path to understand it)
+## Reading route
 
-1. [Decision-based review](https://ossavemu.github.io/agent-review/#decisions): the core idea: probes, probabilities, adjudication, a code gate (markdown: https://ossavemu.github.io/agent-review/index.md)
-2. [Flows: Size triage](https://ossavemu.github.io/agent-review/#flows): how a diff is measured and when it is refused or split (markdown: https://ossavemu.github.io/agent-review/index.md)
-3. [Flows: Deterministic checks](https://ossavemu.github.io/agent-review/#flows): complexity ratchet and screenshot evidence, decided by code (markdown: https://ossavemu.github.io/agent-review/index.md)
-4. [Flows: Follow-up & disputes](https://ossavemu.github.io/agent-review/#flows): what can close a finding and what cannot (markdown: https://ossavemu.github.io/agent-review/index.md)
-5. [Philosophy](https://ossavemu.github.io/agent-review/#philosophy): the seven rules behind every design choice (markdown: https://ossavemu.github.io/agent-review/index.md)
-6. [What it checks](https://ossavemu.github.io/agent-review/#criteria): criteria families: compliance, languages, infrastructure, business, refactor, UI (markdown: https://ossavemu.github.io/agent-review/index.md)
-7. [Numbers from a real trial](https://ossavemu.github.io/agent-review/#numbers): time and cost of a real review (markdown: https://ossavemu.github.io/agent-review/index.md)
-8. [Models](https://ossavemu.github.io/agent-review/#models): recommended models and cheaper levers for the same job (markdown: https://ossavemu.github.io/agent-review/index.md)
-9. [Use it as a skill](https://ossavemu.github.io/agent-review/#skill): install the skill that sets this up in any repository (markdown: https://ossavemu.github.io/agent-review/index.md)
+- [Decision-based review](https://ossavemu.github.io/agent-review/index.md#decision-based-review): the core idea: probes, probabilities, adjudication, a code gate
+- [Flows](https://ossavemu.github.io/agent-review/index.md#flows): the five steps: trigger, size triage, deterministic checks, follow-up and disputes, merge gate
+- [A worked example](https://ossavemu.github.io/agent-review/index.md#a-worked-example): one pull request traced end to end
+- [Philosophy](https://ossavemu.github.io/agent-review/index.md#philosophy): the seven rules behind every design choice
+- [What it checks](https://ossavemu.github.io/agent-review/index.md#what-it-checks): criteria families and what blocks
+- [Limits and failure modes](https://ossavemu.github.io/agent-review/index.md#limits-and-failure-modes): known limits and failure modes
+- [Numbers from a real trial](https://ossavemu.github.io/agent-review/index.md#numbers-from-a-real-trial): time and cost of a real review
+- [Models](https://ossavemu.github.io/agent-review/index.md#models): recommended models and cheaper levers for the same job
+- [Fits with the post's tools](https://ossavemu.github.io/agent-review/index.md#fits-with-the-posts-tools): how it fits with the post's tools, and when not to use it
+- [Use it as a skill](https://ossavemu.github.io/agent-review/index.md#use-it-as-a-skill): install the skill that sets this up in any repository
+
+## Flows
+
+- [01 Trigger](https://ossavemu.github.io/agent-review/index.md#01-trigger)
+- [02 Size triage](https://ossavemu.github.io/agent-review/index.md#02-size-triage)
+- [03 Deterministic checks](https://ossavemu.github.io/agent-review/index.md#03-deterministic-checks)
+- [04 Follow-up & disputes](https://ossavemu.github.io/agent-review/index.md#04-follow-up--disputes)
+- [05 Merge gate](https://ossavemu.github.io/agent-review/index.md#05-merge-gate)
 
 ## Docs
 
-- [Full page, English (markdown)](https://ossavemu.github.io/agent-review/index.md): every section and every flow, diagrams described in text
-- [Página completa, español (markdown)](https://ossavemu.github.io/agent-review/es/index.md): todas las secciones y flujos, diagramas descritos en texto
+- [Full page, English (markdown)](https://ossavemu.github.io/agent-review/index.md): every section and every flow, visuals described in text
+- [Página completa, español (markdown)](https://ossavemu.github.io/agent-review/es/index.md): todas las secciones y flujos, visuales descritos en texto
 - [llms-full.txt](https://ossavemu.github.io/agent-review/llms-full.txt): both languages in one file
+
+## Skill
+
+- [SKILL.md](https://raw.githubusercontent.com/ossavemu/agent-review/main/skill/agent-review/SKILL.md): the workflow that sets this review up in a repository
+- [architecture.md](https://raw.githubusercontent.com/ossavemu/agent-review/main/skill/agent-review/references/architecture.md): pipeline contract, config schema, workflow hardening, limits
+- [models.md](https://raw.githubusercontent.com/ossavemu/agent-review/main/skill/agent-review/references/models.md): recommended models and cheaper levers
+- [criteria-template.md](https://raw.githubusercontent.com/ossavemu/agent-review/main/skill/agent-review/references/criteria-template.md): the format every rule follows
 
 ## Optional
 
-- [Skill (SKILL.md)](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/SKILL.md): the workflow that sets this review up in a repository
-- [architecture.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/architecture.md): pipeline contract and limits
-- [models.md](https://github.com/ossavemu/agent-review/blob/main/skill/agent-review/references/models.md): recommended models and cheaper levers
-- [HTML, English](https://ossavemu.github.io/agent-review/): the visual page with diagrams
-- [HTML, español](https://ossavemu.github.io/agent-review/es/): la página visual con diagramas
-- [Inspiration: the work after you open a PR](https://claude.dev/blog/the-work-after-you-open-a-pr/)
+- [HTML, English](https://ossavemu.github.io/agent-review/): the visual page with the interactive simulator
+- [HTML, español](https://ossavemu.github.io/agent-review/es/): la página visual con el simulador interactivo
+- [A practical guide to shipping with Claude Code](https://claude.dev/blog/the-work-after-you-open-a-pr/): the post this complements
