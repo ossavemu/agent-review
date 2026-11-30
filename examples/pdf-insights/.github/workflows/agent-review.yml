@@ -61,7 +61,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ossavemu/agent-review
-          ref: ENGINE_COMMIT_SHA
+          ref: 126d9a6ff943b8e9c6ebda73e79166248069449a # first commit with examples/engine; bump deliberately
           path: engine-src
           persist-credentials: false
           sparse-checkout: examples/engine

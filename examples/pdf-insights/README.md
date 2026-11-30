@@ -39,9 +39,9 @@ kept, in memory, for idempotent retries. Extracted fields (`title`, `date`,
 | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | example CI with the gate job before the aggregate `ok` job |
 
 These workflows live under `examples/`, so GitHub does not run them in this
-repository. In the service's own repository they go in `.github/workflows/`; set
-`ENGINE_COMMIT_SHA` to a commit of this repository, add the `OPENROUTER_API_KEY`
-secret and create the `agent-review` label.
+repository. In the service's own repository they go in `.github/workflows/`; the
+engine checkout is pinned to a commit of this repository (bump it deliberately),
+then add the `OPENROUTER_API_KEY` secret and create the `agent-review` label.
 
 ## The sample pull request
 
