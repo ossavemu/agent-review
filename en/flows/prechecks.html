@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <title>Deterministic checks / agent-review</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=bf4e279b45"></head>
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=6dbad1f8e0"></head>
 <body><div id="flow-panel" class="panel"><h3 tabindex="-1">Deterministic checks</h3>
 <p class="lead">Two rules are decided by code, so the model never has to guess them.</p>
 <div class="table-wrap"><table class="data cond"><thead><tr><th>Condition</th><th>Result</th></tr></thead><tbody><tr><td>new function over the threshold</td><td><span class="res no">blocking</span> <code>B-CPLX-01</code></td></tr><tr><td>changed function over the threshold, score rose</td><td><span class="res no">blocking</span></td></tr><tr><td>changed function over the threshold, not worse</td><td><span class="res">advisory</span> one concrete refactor</td></tr><tr><td>score went down</td><td><span class="res ok">thanked</span> in the summary</td></tr><tr><td>look changed and no screenshots at all</td><td><span class="res no">blocking</span> decided by code</td></tr><tr><td>screenshots present</td><td><span class="res">vision pass</span> checks missing pairs, mismatches, regressions and visible personal data</td></tr></tbody></table></div>

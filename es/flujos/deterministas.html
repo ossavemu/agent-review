@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <title>Chequeos deterministas / agent-review</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=bf4e279b45"></head>
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=6dbad1f8e0"></head>
 <body><div id="flow-panel" class="panel"><h3 tabindex="-1">Chequeos deterministas</h3>
 <p class="lead">Dos reglas las decide el código, para que el modelo nunca tenga que adivinarlas.</p>
 <div class="table-wrap"><table class="data cond"><thead><tr><th>Condición</th><th>Resultado</th></tr></thead><tbody><tr><td>función nueva por encima del umbral</td><td><span class="res no">bloquea</span> <code>B-CPLX-01</code></td></tr><tr><td>función cambiada por encima del umbral, el puntaje sube</td><td><span class="res no">bloquea</span></td></tr><tr><td>función cambiada por encima del umbral, sin empeorar</td><td><span class="res">comenta</span> un refactor concreto</td></tr><tr><td>el puntaje baja</td><td><span class="res ok">se reconoce</span> en el resumen</td></tr><tr><td>cambió el aspecto y no hay ningún screenshot</td><td><span class="res no">bloquea</span> lo decide el código</td></tr><tr><td>hay screenshots</td><td><span class="res">pasada de visión</span> revisa pares faltantes, desajustes, regresiones y datos personales visibles</td></tr></tbody></table></div>

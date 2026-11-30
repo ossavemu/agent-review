@@ -187,6 +187,7 @@ def page(lang):
 <h1>{e(t['h1'])}</h1>
 <p class="sub">{t['sub']}</p>
 <dl class="meta">{meta}</dl>
+<figure class="hero-art">{C.img("hero", lang, eager=True)}</figure>
 </div>
 <div class="grid">
 <aside class="tree" aria-label="{e(t['tree_label'])}"><div class="lbl" aria-hidden="true">TREE</div><ol>{tree}</ol>

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <title>Trigger / agent-review</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=bf4e279b45"></head>
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=6dbad1f8e0"></head>
 <body><div id="flow-panel" class="panel"><h3 tabindex="-1">Trigger: a label or a comment</h3>
 <p class="lead">The review does not run on every push. It runs when someone asks for it.</p>
 <div class="table-wrap"><table class="data"><thead><tr><th>Trigger</th><th>Who</th><th>What happens</th></tr></thead><tbody><tr><td>label <code>agent-review</code></td><td>anyone who can label</td><td>full review of the head commit; the label is consumed</td></tr><tr><td><code>@review &lt;text&gt;</code></td><td>collaborator</td><td>follow-up; the text is a claim checked against the code</td></tr><tr><td><code>/agent-review force-large &lt;sha&gt;</code></td><td>admin</td><td>reviews one exact commit that triage refused</td></tr><tr><td><code>/agent-review accept-criteria &lt;sha&gt;</code></td><td>admin</td><td>accepts that commit's changes to <code>criteria.md</code>, <code>languages.md</code> and <code>config.json</code></td></tr></tbody></table></div>

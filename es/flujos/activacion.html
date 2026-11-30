@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <title>Activación / agent-review</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=bf4e279b45"></head>
+<link rel="stylesheet" href="https://ossavemu.github.io/agent-review/assets/site.css?v=6dbad1f8e0"></head>
 <body><div id="flow-panel" class="panel"><h3 tabindex="-1">Activación: un label o un comentario</h3>
 <p class="lead">La revisión no corre en cada push. Corre cuando alguien la pide.</p>
 <div class="table-wrap"><table class="data"><thead><tr><th>Activación</th><th>Quién</th><th>Qué pasa</th></tr></thead><tbody><tr><td>label <code>agent-review</code></td><td>quien pueda poner labels</td><td>revisión completa del commit actual; el label se consume</td></tr><tr><td><code>@review &lt;texto&gt;</code></td><td>colaborador</td><td>seguimiento; el texto es una afirmación que se verifica contra el código</td></tr><tr><td><code>/agent-review force-large &lt;sha&gt;</code></td><td>admin</td><td>revisa un commit exacto que el triage rechazó</td></tr><tr><td><code>/agent-review accept-criteria &lt;sha&gt;</code></td><td>admin</td><td>acepta los cambios de ese commit a <code>criteria.md</code>, <code>languages.md</code> y <code>config.json</code></td></tr></tbody></table></div>

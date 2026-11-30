@@ -87,6 +87,26 @@ SKILL_STATUS = {
 }
 
 
+ALT = {
+    "en": {"hero": "Line illustration: proposal cards travel toward a mechanical gate; only some pass and get a terracotta check.",
+           "triage": "Line illustration: a long stack of changes reaches a barrier and is split into smaller stacks on parallel lanes.",
+           "decision": "Line illustration: a magnifying lens, a balance scale, a stamp and a gate, connected in a row.",
+           "followup": "Line illustration: two overlapping pages with only the changed line highlighted in terracotta."},
+    "es": {"hero": "Ilustración de línea: tarjetas de propuesta van hacia una compuerta mecánica; solo algunas pasan y reciben un check terracota.",
+           "triage": "Ilustración de línea: una pila larga de cambios llega a una barrera y se parte en pilas más pequeñas en carriles paralelos.",
+           "decision": "Ilustración de línea: una lupa, una balanza, un sello y una compuerta, conectados en fila.",
+           "followup": "Ilustración de línea: dos páginas superpuestas con solo la línea que cambió resaltada en terracota."},
+}
+
+
+def img(name, lang, eager=False):
+    """Responsive illustration; inverted in dark mode by CSS (.art)."""
+    load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
+    return (f'<img class="art" src="{BASE_URL}/assets/img/{name}.webp" '
+            f'srcset="{BASE_URL}/assets/img/{name}-800.webp 800w, {BASE_URL}/assets/img/{name}.webp 1600w" '
+            f'sizes="(max-width: 860px) 100vw, 42rem" width="1600" height="900" {load} alt="{ALT[lang][name]}">')
+
+
 # ---------------------------------------------------------------- English
 
 def _sections_en(flows):
@@ -125,6 +145,7 @@ part of the loop that turns a team's written rules into a check that runs on eve
 <p>Most AI reviewers ask one model to read a diff and write comments. The same model forms the hypothesis,
 judges it and phrases the verdict, so a confident sentence and a real defect look the same. agent-review
 splits that into roles that check each other, and the final verdict is computed by code.</p>
+{img("decision", "en")}
 {D.pipeline("en")}
 <h3>Six steps, three of them decided by code</h3>
 <ul class="dash">
@@ -329,6 +350,7 @@ del ciclo que convierte las reglas escritas de un equipo en un chequeo que corre
 <p>La mayoría de los revisores con IA le piden a un solo modelo que lea el diff y escriba comentarios. Ese mismo
 modelo arma la hipótesis, la juzga y redacta el veredicto, así que una frase segura y un defecto real se ven
 iguales. agent-review separa eso en roles que se vigilan entre sí, y el veredicto final lo calcula código.</p>
+{img("decision", "es")}
 {D.pipeline("es")}
 <h3>Seis pasos, tres de ellos decididos por código</h3>
 <ul class="dash">
@@ -517,6 +539,7 @@ FLOWS = {
 ])}""",
         "triage": f"""<h3>Size triage, before any model</h3>
 <p class="lead">Five metrics, measured exactly as the pipeline will cut the diff. Try it.</p>
+{img("triage", "en")}
 {SIM.render("en")}
 {_guarantees(G_EN, [
     "RED is refused in seconds with a split proposal from the real diff: cohesive commits first, then conventional-commit concerns, then Go packages in import order or TypeScript workspaces. Tests stay with their code.",
@@ -540,6 +563,7 @@ FLOWS = {
 ])}""",
         "followup": f"""<h3>Follow-ups and disputes</h3>
 <p class="lead">The next review reads only the delta since the reviewed head and re-verifies each open finding.</p>
+{img("followup", "en")}
 {D.followup("en")}
 {_guarantees(G_EN, [
     "A dispute written with <code>@review</code> is a claim: accepted only with code evidence and when the decision model agrees.",
@@ -571,6 +595,7 @@ FLOWS = {
 ])}""",
         "tamano": f"""<h3>Clasificación por tamaño, antes de cualquier modelo</h3>
 <p class="lead">Cinco métricas, medidas exactamente como el pipeline va a cortar el diff. Pruébalo.</p>
+{img("triage", "es")}
 {SIM.render("es")}
 {_guarantees(G_ES, [
     "ROJO se rechaza en segundos con una propuesta de partición hecha desde el diff real: primero commits coherentes, luego temas de conventional commits, luego paquetes de Go en orden de importación o workspaces de TypeScript. Los tests van con su código.",
@@ -594,6 +619,7 @@ FLOWS = {
 ])}""",
         "seguimiento": f"""<h3>Seguimientos y disputas</h3>
 <p class="lead">La siguiente revisión lee solo el delta desde el commit revisado y vuelve a verificar cada hallazgo abierto.</p>
+{img("followup", "es")}
 {D.followup("es")}
 {_guarantees(G_ES, [
     "Una disputa escrita con <code>@review</code> es una afirmación: solo se acepta con evidencia en el código y si el modelo de decisión coincide.",

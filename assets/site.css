@@ -401,3 +401,14 @@ input[type=range].zone::-moz-range-thumb {
 }
 input[type=range].zone:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
 @media (max-width: 640px) { .reqs { flex-basis: 100%; } .step-d { padding-right: .5rem; } }
+
+/* ---------- illustrations ---------- */
+img.art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: 1.25rem 0;
+  border: 1px solid var(--line-soft); border-radius: 4px; background: #faf9f5; }
+.hero-art { margin: 2rem 0 0; max-width: var(--measure); }
+.hero-art img.art { margin: 0; }
+/* The art is drawn on warm paper; in dark mode invert it so it sits on the dark ground.
+   hue-rotate(180deg) brings the terracotta accent back to its own hue. */
+@media (prefers-color-scheme: dark) {
+  img.art { filter: invert(.92) hue-rotate(180deg) saturate(1.1); border-color: var(--line); background: #141413; }
+}
