@@ -60,7 +60,7 @@ jobs:
             --jq '[.statuses[] | select(.context == "agent-review")][0].state // "missing"')
           echo "agent-review on $HEAD_SHA: $state"
           if [ "$state" != "success" ]; then
-            echo "::error::agent-review is '$state' on this head; add the agent-review label or comment @review"
+            echo "::error::agent-review is '$state' on this head; add the agent-review label or comment /agent-review"
             exit 1
           fi
 

@@ -94,7 +94,7 @@ FOLLOW = {
         open="open finding",
         rows=[
             ("ok", "resolved", ["adjudicator evidence", "classifier p &lt; 0.85"]),
-            ("ok", "false positive", ["collaborator <code>@review</code> dispute", "evidence", "classifier agrees"]),
+            ("ok", "false positive", ["collaborator <code>/agent-review</code> dispute", "evidence", "classifier agrees"]),
             ("ok", "superseded by a criteria change", ["the PR edits the rule", "admin <code>/agent-review accept-criteria &lt;sha&gt;</code>"]),
             ("no", "still open", ["anything else: unknown status, missing reason, no evidence"]),
         ]),
@@ -103,7 +103,7 @@ FOLLOW = {
         open="hallazgo abierto",
         rows=[
             ("ok", "resuelto", ["evidencia del adjudicador", "clasificador p &lt; 0.85"]),
-            ("ok", "falso positivo", ["disputa <code>@review</code> de un colaborador", "evidencia", "el clasificador coincide"]),
+            ("ok", "falso positivo", ["disputa <code>/agent-review</code> de un colaborador", "evidencia", "el clasificador coincide"]),
             ("ok", "sustituido por cambio de criterio", ["la PR edita la regla", "admin <code>/agent-review accept-criteria &lt;sha&gt;</code>"]),
             ("no", "sigue abierto", ["cualquier otra cosa: estado desconocido, sin razón, sin evidencia"]),
         ]),
@@ -125,7 +125,7 @@ def followup(lang):
 
 TIMELINE = {
     "en": dict(
-        caption="Commit-status timeline for one pull request. The gate reads only the status on the current head.",
+        caption="Commit-status timeline for one pull request. The gate reads the status on the current head, and the approval record of the run that set it.",
         events=[
             ("muted", "push", "<code>a1b2c3</code>", "no review yet", "red"),
             ("muted", "label", "<code>agent-review</code>", "review running on a1b2c3", "red"),
@@ -134,7 +134,7 @@ TIMELINE = {
         ],
         gate={"red": "gate red", "green": "gate green"}),
     "es": dict(
-        caption="Línea de tiempo del status de una PR. El gate solo lee el status del commit actual.",
+        caption="Línea de tiempo del status de una PR. El gate lee el status del commit actual y el registro de aprobación de la corrida que lo puso.",
         events=[
             ("muted", "push", "<code>a1b2c3</code>", "todavía sin revisión", "red"),
             ("muted", "label", "<code>agent-review</code>", "revisión corriendo sobre a1b2c3", "red"),

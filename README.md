@@ -34,7 +34,7 @@ The skill triggers on requests like that and follows its own workflow.
 | 2. Criteria | `.github/agent-review/criteria.md`: any id not starting with `N-` blocks (including `GEN-*`), `N-*` rules comment, each with a precise `Detect:` and a real `Source:` |
 | 3. Config | `config.json`: triage limits, generated globs, split lanes, UI globs calibrated on real PRs, complexity thresholds |
 | 4. Ignore and guides | `review-ignore` (plain-data fixtures only), `languages.md` (canonical paths per language) |
-| 5. Workflows | label/`@review` review workflow, CI gate job (appended, never reordered), manual eval workflow |
+| 5. Workflows | label or `/agent-review` review workflow, CI gate job (appended, never reordered) that checks the approval record, post-merge audit where checks cannot be required, manual eval workflow |
 | 6. Evals | 8 to 15 labelled cases from your real code; every confirmed false positive becomes a case |
 | 7. Verify | config validation, workflow lint, triage dry runs on real PRs, one live trial on a draft PR, closed unmerged |
 

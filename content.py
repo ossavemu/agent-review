@@ -120,7 +120,7 @@ whether the change can merge.</p>
 third. It is a review harness for teams that cannot let a model decide alone: regulated data, several
 languages in one repo, and rules that must hold the same way on every pull request.</p>
 {_stages([("01 / FIND", "agent-review", "Investigators read the diff, deterministic checks run first, every finding carries evidence."),
-          ("02 / ADDRESS", "You or your steward (PR Steward)", "Fix the code, or dispute a finding with <code>@review</code> and a reason."),
+          ("02 / ADDRESS", "You or your steward (PR Steward)", "Fix the code, or dispute a finding with <code>/agent-review</code> and a reason."),
           ("03 / DECIDE", "The gate + a human", "CI stays red until the review approves the exact head commit.")])}
 <div class="callout"><p>It is not a replacement for human review or for the tools in that post. It is the
 part of the loop that turns a team's written rules into a check that runs on every pull request.</p></div>
@@ -270,7 +270,7 @@ answers, so the whole pipeline (triage, ratchet, screenshot rule, probes, gate, 
 <ul class="dash">
 <li>One composite action shared by every repository, pinned by commit SHA. Each repository keeps only its rules and config.</li>
 <li>Small, fast investigator agents with read-only repository tools, plus an independent decision model that scores each probe.</li>
-<li>A deterministic gate in code turns findings into a verdict and a commit status. The CI job only reads that status.</li>
+<li>A deterministic gate in code turns findings into a verdict and a commit status. The CI job reads that status and the run's approval record, bound to the PR and the head.</li>
 <li>An evaluation suite of labelled cases taken from real code; every confirmed false positive becomes a new case.</li>
 <li>A trace of every model request and tool call, with credentials redacted, kept as a workflow artifact.</li>
 </ul>
@@ -325,7 +325,7 @@ cambio se puede mergear.</p>
 tercera. Es un harness de revisión para equipos que no pueden dejar que un modelo decida solo: datos
 regulados, varios lenguajes en un mismo repo y reglas que deben cumplirse igual en cada PR.</p>
 {_stages([("01 / ENCONTRAR", "agent-review", "Los investigadores leen el diff, los chequeos deterministas corren primero y cada hallazgo trae evidencia."),
-          ("02 / RESOLVER", "Tú o tu steward (PR Steward)", "Corriges el código, o disputas un hallazgo con <code>@review</code> y una razón."),
+          ("02 / RESOLVER", "Tú o tu steward (PR Steward)", "Corriges el código, o disputas un hallazgo con <code>/agent-review</code> y una razón."),
           ("03 / DECIDIR", "El gate + una persona", "El CI queda en rojo hasta que la revisión aprueba el commit exacto.")])}
 <div class="callout"><p>No reemplaza la revisión humana ni las herramientas de ese artículo. Es la parte
 del ciclo que convierte las reglas escritas de un equipo en un chequeo que corre en cada PR.</p></div>
@@ -477,7 +477,7 @@ seguimientos) corre en CI sin costo.</p>
 <ul class="dash">
 <li>Una composite action compartida por todos los repositorios, fijada por SHA. Cada repositorio guarda solo sus reglas y su configuración.</li>
 <li>Agentes investigadores pequeños y rápidos con herramientas de solo lectura, más un modelo de decisión independiente que califica cada sonda.</li>
-<li>Un gate determinista en código convierte los hallazgos en un veredicto y un status del commit. El job de CI solo lee ese status.</li>
+<li>Un gate determinista en código convierte los hallazgos en un veredicto y un status del commit. El job de CI lee ese status y el registro de aprobación de la corrida, atado a la PR y al commit.</li>
 <li>Una suite de evaluación con casos etiquetados sacados de código real; cada falso positivo confirmado se vuelve un caso nuevo.</li>
 <li>Una traza de cada llamada al modelo y a herramientas, con credenciales ocultas, guardada como artefacto del workflow.</li>
 </ul>
@@ -528,13 +528,16 @@ FLOWS = {
 <p class="lead">The review does not run on every push. It runs when someone asks for it.</p>
 {_table([
     ("label <code>agent-review</code>", "anyone who can label", "full review of the head commit; the label is consumed"),
-    ("<code>@review &lt;text&gt;</code>", "collaborator", "follow-up; the text is a claim checked against the code"),
+    ("<code>/agent-review</code>", "collaborator", "re-runs the review on the current head"),
+    ("<code>/agent-review &lt;text&gt;</code>", "collaborator", "follow-up; the text is a claim checked against the code"),
     ("<code>/agent-review force-large &lt;sha&gt;</code>", "admin", "reviews one exact commit that triage refused"),
     ("<code>/agent-review accept-criteria &lt;sha&gt;</code>", "admin", "accepts that commit's changes to <code>criteria.md</code>, <code>languages.md</code> and <code>config.json</code>"),
+    ("<code>/agent-review approve &lt;sha&gt;</code>", "admin", "human approval of that exact head, without models: recorded like a review, and named in the gate"),
 ], ("Trigger", "Who", "What happens"))}
 {_guarantees(G_EN, [
     "The review workflow runs from the default branch, so a pull request cannot change its own reviewer.",
     "The PR head is checked out read-only; none of its code is executed.",
+    "The command is a slash word, not an <code>@</code> mention: <code>@review</code> would notify whoever owns that GitHub handle.",
     "The verdict becomes a summary comment, inline comments on diff lines, and an <code>agent-review</code> commit status.",
 ])}""",
         "triage": f"""<h3>Size triage, before any model</h3>
@@ -566,16 +569,18 @@ FLOWS = {
 {img("followup", "en")}
 {D.followup("en")}
 {_guarantees(G_EN, [
-    "A dispute written with <code>@review</code> is a claim: accepted only with code evidence and when the decision model agrees.",
+    "A dispute written with <code>/agent-review</code> is a claim: accepted only with code evidence and when the decision model agrees.",
     "Nothing is reported twice: same criterion, file and line is the same finding.",
     "If the criteria changed or history was rewritten, it starts over with a full review.",
 ])}""",
         "gate": f"""<h3>The merge gate</h3>
-<p class="lead">A CI job runs on every push and reads one thing: the <code>agent-review</code> status on the exact head.</p>
+<p class="lead">A CI job runs on every push and checks the <code>agent-review</code> status on the exact head, plus the approval record the review run left behind.</p>
 {D.timeline("en")}
 {_guarantees(G_EN, [
-    "Only an approved status on the current head turns the gate green; none, failure or incomplete is red.",
+    "Only an approval for this pull request and this head turns the gate green: the status must come from the review workflow's own run, and that run's approval record must name the same PR, head and run. A status copied from another PR does not count.",
+    "Paths listed as <code>gated</code> in <code>config.json</code> need a review; a pull request that touches none of them passes without one.",
     "When a review approves, it re-runs the failed CI jobs, so nobody has to retry by hand.",
+    "Where no check can be required (GitHub Free), a post-merge audit runs on every push to a protected branch and opens an issue for any merge without an approval. It reads the rules from the commit before the push and skips the push that first brings the review in.",
     "The human who merges still decides; the gate only proves the rules were checked on that commit.",
 ])}""",
     },
@@ -584,13 +589,16 @@ FLOWS = {
 <p class="lead">La revisión no corre en cada push. Corre cuando alguien la pide.</p>
 {_table([
     ("label <code>agent-review</code>", "quien pueda poner labels", "revisión completa del commit actual; el label se consume"),
-    ("<code>@review &lt;texto&gt;</code>", "colaborador", "seguimiento; el texto es una afirmación que se verifica contra el código"),
+    ("<code>/agent-review</code>", "colaborador", "vuelve a correr la revisión sobre el commit actual"),
+    ("<code>/agent-review &lt;texto&gt;</code>", "colaborador", "seguimiento; el texto es una afirmación que se verifica contra el código"),
     ("<code>/agent-review force-large &lt;sha&gt;</code>", "admin", "revisa un commit exacto que el triage rechazó"),
     ("<code>/agent-review accept-criteria &lt;sha&gt;</code>", "admin", "acepta los cambios de ese commit a <code>criteria.md</code>, <code>languages.md</code> y <code>config.json</code>"),
+    ("<code>/agent-review approve &lt;sha&gt;</code>", "admin", "aprobación humana de ese commit exacto, sin modelos: queda registrada como una revisión y el gate dice quién aprobó"),
 ], ("Activación", "Quién", "Qué pasa"))}
 {_guarantees(G_ES, [
     "El workflow de revisión corre desde la rama por defecto, así que una PR no puede cambiar a su propio revisor.",
     "El código de la PR se baja solo para leerlo; nada de él se ejecuta.",
+    "El comando es una palabra con barra, no una mención con <code>@</code>: <code>@review</code> le avisaría a quien tenga ese usuario en GitHub.",
     "El veredicto queda como un comentario resumen, comentarios en las líneas del diff y un status <code>agent-review</code> en el commit.",
 ])}""",
         "tamano": f"""<h3>Clasificación por tamaño, antes de cualquier modelo</h3>
@@ -622,16 +630,18 @@ FLOWS = {
 {img("followup", "es")}
 {D.followup("es")}
 {_guarantees(G_ES, [
-    "Una disputa escrita con <code>@review</code> es una afirmación: solo se acepta con evidencia en el código y si el modelo de decisión coincide.",
+    "Una disputa escrita con <code>/agent-review</code> es una afirmación: solo se acepta con evidencia en el código y si el modelo de decisión coincide.",
     "Nada se reporta dos veces: mismo criterio, archivo y línea es el mismo hallazgo.",
     "Si cambiaron los criterios o se reescribió la historia, empieza de nuevo con una revisión completa.",
 ])}""",
         "gate": f"""<h3>El gate del merge</h3>
-<p class="lead">Un job de CI corre en cada push y lee una sola cosa: el status <code>agent-review</code> del commit exacto.</p>
+<p class="lead">Un job de CI corre en cada push y revisa el status <code>agent-review</code> del commit exacto, más el registro de aprobación que dejó la corrida de revisión.</p>
 {D.timeline("es")}
 {_guarantees(G_ES, [
-    "Solo un status aprobado en el commit actual pone el gate en verde; ninguno, falla o incompleto es rojo.",
+    "Solo una aprobación de esta PR y de este commit pone el gate en verde: el status tiene que venir de una corrida del workflow de revisión, y el registro de aprobación de esa corrida tiene que nombrar la misma PR, el mismo commit y la misma corrida. Un status copiado de otra PR no cuenta.",
+    "Las rutas listadas en <code>gated</code> de <code>config.json</code> necesitan revisión; una PR que no toca ninguna pasa sin ella.",
     "Cuando una revisión aprueba, vuelve a correr los jobs de CI que fallaron, así nadie reintenta a mano.",
+    "Donde no se puede exigir un check (GitHub Free), una auditoría corre después de cada push a una rama protegida y abre un issue por cada merge sin aprobación. Lee las reglas del commit anterior al push y salta el push que trae la revisión por primera vez.",
     "La persona que mergea sigue decidiendo; el gate solo prueba que las reglas se revisaron sobre ese commit.",
 ])}""",
     },

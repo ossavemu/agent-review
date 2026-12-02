@@ -67,8 +67,10 @@ Self-check every `B-*`: find one place in the current code where it correctly do
 
 ### 5. Wire the workflows
 
-- **Review workflow** (`agent-review.yml`): `pull_request_target` on the `agent-review` label and `issue_comment` with `@review` from collaborators; runs from the default branch; checks out the PR head read-only; passes the model secrets; up to 30 minutes (it is not CI). Follow the `pull_request_target` hardening in the architecture reference: never execute PR code, `persist-credentials: false`, secrets only in the trusted step.
-- **Gate job** in CI: after every other job, before the aggregate ok job; reads the `agent-review` commit status on the exact head; skips with a warning only while the base branch has no review workflow yet (bootstrap).
+- **Review workflow** (`agent-review.yml`): `pull_request_target` on the `agent-review` label and `issue_comment` starting with `/agent-review` (never an `@` word: it notifies a real GitHub account); runs from the default branch; checks out the PR head read-only; passes the model secrets; up to 30 minutes (it is not CI). Follow the `pull_request_target` hardening in the architecture reference: never execute PR code, `persist-credentials: false`, secrets only in the trusted step.
+- **Gate job** in CI: after every other job, before the aggregate ok job; reads the `agent-review` commit status on the exact head and the approval record of the run it names (same PR, head and run; see "Approval record and gate" in the architecture reference); passes without a review when the PR touches no `gated` path; skips with a warning only while the base branch has no review workflow yet (bootstrap).
+- **Audit workflow**, when the host cannot make the gate a required check (GitHub Free): on `push` to each protected branch, rules from the commit before the push; opens an `agent-review-bypass` issue for any merge without an approval. See "Post-merge audit" in the architecture reference.
+- **Human approval**: document `/agent-review approve <sha>` (admin only) for the owner, as the way to pass the gate without the models.
 - **Eval workflow**: manual only.
 - Append jobs; never reorder or reformat existing ones. Check that the CI diff applies cleanly on the latest base.
 

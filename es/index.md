@@ -11,7 +11,7 @@ Abrir una PR no termina el trabajo: el CI falla, un revisor deja comentarios, un
 **agent-review** es un complemento pensado para la primera tarea, con una entrega estricta a la tercera. Es un harness de revisión para equipos que no pueden dejar que un modelo decida solo: datos regulados, varios lenguajes en un mismo repo y reglas que deben cumplirse igual en cada PR.
 
 - **01 / ENCONTRAR agent-review**: Los investigadores leen el diff, los chequeos deterministas corren primero y cada hallazgo trae evidencia.
-- **02 / RESOLVER Tú o tu steward (PR Steward)**: Corriges el código, o disputas un hallazgo con `@review` y una razón.
+- **02 / RESOLVER Tú o tu steward (PR Steward)**: Corriges el código, o disputas un hallazgo con `/agent-review` y una razón.
 - **03 / DECIDIR El gate + una persona**: El CI queda en rojo hasta que la revisión aprueba el commit exacto.
 
 No reemplaza la revisión humana ni las herramientas de ese artículo. Es la parte del ciclo que convierte las reglas escritas de un equipo en un chequeo que corre en cada PR.
@@ -105,14 +105,17 @@ La revisión no corre en cada push. Corre cuando alguien la pide.
 | Activación | Quién | Qué pasa |
 |---|---|---|
 | label `agent-review` | quien pueda poner labels | revisión completa del commit actual; el label se consume |
-| `@review <texto>` | colaborador | seguimiento; el texto es una afirmación que se verifica contra el código |
+| `/agent-review` | colaborador | vuelve a correr la revisión sobre el commit actual |
+| `/agent-review <texto>` | colaborador | seguimiento; el texto es una afirmación que se verifica contra el código |
 | `/agent-review force-large <sha>` | admin | revisa un commit exacto que el triage rechazó |
 | `/agent-review accept-criteria <sha>` | admin | acepta los cambios de ese commit a `criteria.md`, `languages.md` y `config.json` |
+| `/agent-review approve <sha>` | admin | aprobación humana de ese commit exacto, sin modelos: queda registrada como una revisión y el gate dice quién aprobó |
 
 #### Qué garantiza
 
 - El workflow de revisión corre desde la rama por defecto, así que una PR no puede cambiar a su propio revisor.
 - El código de la PR se baja solo para leerlo; nada de él se ejecuta.
+- El comando es una palabra con barra, no una mención con `@`: `@review` le avisaría a quien tenga ese usuario en GitHub.
 - El veredicto queda como un comentario resumen, comentarios en las líneas del diff y un status `agent-review` en el commit.
 
 ### 02 Tamaño
@@ -164,21 +167,21 @@ La siguiente revisión lee solo el delta desde el commit revisado y vuelve a ver
 
 Start: hallazgo abierto
 - evidencia del adjudicador + clasificador p < 0.85 -> **resuelto**
-- disputa `@review` de un colaborador + evidencia + el clasificador coincide -> **falso positivo**
+- disputa `/agent-review` de un colaborador + evidencia + el clasificador coincide -> **falso positivo**
 - la PR edita la regla + admin `/agent-review accept-criteria <sha>` -> **sustituido por cambio de criterio**
 - cualquier otra cosa: estado desconocido, sin razón, sin evidencia -> **sigue abierto**
 
 #### Qué garantiza
 
-- Una disputa escrita con `@review` es una afirmación: solo se acepta con evidencia en el código y si el modelo de decisión coincide.
+- Una disputa escrita con `/agent-review` es una afirmación: solo se acepta con evidencia en el código y si el modelo de decisión coincide.
 - Nada se reporta dos veces: mismo criterio, archivo y línea es el mismo hallazgo.
 - Si cambiaron los criterios o se reescribió la historia, empieza de nuevo con una revisión completa.
 
 ### 05 Gate del merge
 
-Un job de CI corre en cada push y lee una sola cosa: el status `agent-review` del commit exacto.
+Un job de CI corre en cada push y revisa el status `agent-review` del commit exacto, más el registro de aprobación que dejó la corrida de revisión.
 
-**Línea de tiempo del status de una PR. El gate solo lee el status del commit actual.**
+**Línea de tiempo del status de una PR. El gate lee el status del commit actual y el registro de aprobación de la corrida que lo puso.**
 
 - push · **`a1b2c3`** · todavía sin revisión · gate rojo
 - label · **`agent-review`** · revisión corriendo sobre a1b2c3 · gate rojo
@@ -187,8 +190,10 @@ Un job de CI corre en cada push y lee una sola cosa: el status `agent-review` de
 
 #### Qué garantiza
 
-- Solo un status aprobado en el commit actual pone el gate en verde; ninguno, falla o incompleto es rojo.
+- Solo una aprobación de esta PR y de este commit pone el gate en verde: el status tiene que venir de una corrida del workflow de revisión, y el registro de aprobación de esa corrida tiene que nombrar la misma PR, el mismo commit y la misma corrida. Un status copiado de otra PR no cuenta.
+- Las rutas listadas en `gated` de `config.json` necesitan revisión; una PR que no toca ninguna pasa sin ella.
 - Cuando una revisión aprueba, vuelve a correr los jobs de CI que fallaron, así nadie reintenta a mano.
+- Donde no se puede exigir un check (GitHub Free), una auditoría corre después de cada push a una rama protegida y abre un issue por cada merge sin aprobación. Lee las reglas del commit anterior al push y salta el push que trae la revisión por primera vez.
 - La persona que mergea sigue decidiendo; el gate solo prueba que las reglas se revisaron sobre ese commit.
 
 ## Un ejemplo completo
@@ -313,7 +318,7 @@ Un motor de referencia y una configuración completa, ambos ejecutables sin cone
 
 - Agentes investigadores pequeños y rápidos con herramientas de solo lectura, más un modelo de decisión independiente que califica cada sonda.
 
-- Un gate determinista en código convierte los hallazgos en un veredicto y un status del commit. El job de CI solo lee ese status.
+- Un gate determinista en código convierte los hallazgos en un veredicto y un status del commit. El job de CI lee ese status y el registro de aprobación de la corrida, atado a la PR y al commit.
 
 - Una suite de evaluación con casos etiquetados sacados de código real; cada falso positivo confirmado se vuelve un caso nuevo.
 

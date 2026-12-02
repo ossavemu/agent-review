@@ -50,7 +50,7 @@ GRAY: the decision model answers `mixed` (independent concerns?), `risky` (secur
 ## Closing a finding (follow-ups)
 
 - **resolved**: adjudicator evidence and the decision model's p for the resolution probe under 0.85.
-- **false_positive**: additionally requires a collaborator's `@review` dispute.
+- **false_positive**: additionally requires a collaborator's `/agent-review <text>` dispute.
 - **superseded**: the PR edits the criterion and an admin comments `/agent-review accept-criteria <sha>`. accept-criteria covers `criteria.md`, `languages.md` and `config.json` for that exact commit.
 - Anything else, including an unknown status or a missing reason, stays open.
 - Harness-owned findings (complexity, screenshots) are recomputed every run and resolve when no longer detected.
@@ -80,6 +80,37 @@ Not every finding goes through the decision model: the adjudicator may also repo
 }
 ```
 
+## Commands
+
+PR comments. Disputes count only from collaborators and only after the last review's hidden state marker. Use a slash word, never an `@` mention: `@review` notifies whoever owns that GitHub handle.
+
+| Comment | Who | Effect |
+|---|---|---|
+| `/agent-review` | collaborator | re-run on the current head |
+| `/agent-review <text>` | collaborator | dispute: the text is a claim checked against the code (capped length) |
+| `/agent-review force-large <sha>` | admin | review one exact commit that triage refused |
+| `/agent-review accept-criteria <sha>` | admin | accept that commit's changes to the rules |
+| `/agent-review approve <sha>` | admin | human approval of that exact head: no models, no secrets, no criteria needed; recorded like a review with `approved_by` |
+
+Admin means the commenter's repository permission is `admin`, checked through the API at run time; the comment's `author_association` alone is not enough.
+
+## Approval record and gate
+
+- Every run that approves (review or human) sets the `agent-review` commit status naming its run (`run=<id>`) and uploads an artifact `agent-review-approval-<pr>-<run_id>` with `approval.json`: `{pr, head, verdict, run_id}`, plus `approved_by` and `mode: "human"` for a human approval.
+- The gate passes only when the newest `agent-review` status on the head is a `success` set by the workflow bot, the run it names is the review workflow's own run (`pull_request_target` or `issue_comment`), and that run's `approval.json` names the same PR, head and run with verdict `pass`. A status replayed from another PR's run fails.
+- The gate waits for the artifact only while the named run is still in progress.
+- `gated` in `config.json` (read from the base branch) lists the paths that need a review: a plain path covers itself and everything under it, globs match too. Missing means every path. Renames count on both sides. If the list cannot be read, everything is gated (fail-safe).
+- Bootstrap: while the base branch has no review workflow, the gate skips with a warning.
+
+## Post-merge audit
+
+Where no check can be made required (GitHub Free), the merge button stays usable with a red gate, so a workflow on `push` to each protected branch audits after the fact:
+
+- Rules come from the commit **before** the push, so a merged PR cannot weaken the check that audits its own merge.
+- If that commit had no `criteria.md` or no review workflow, nothing could have approved the push: skip (the push that introduces the review).
+- Find the merged PR through the commit's associated pulls. GitHub links them asynchronously, so retry an empty answer for about a minute before calling the push direct.
+- Run the same gate logic on the merged PR's head. On failure, comment on the PR and open an issue labelled `agent-review-bypass`. If the audit itself cannot finish, it still opens one issue saying the push was not audited.
+
 ## Workflow hardening (`pull_request_target`)
 
 - Never execute PR code: check the head out read-only, as data; no install, build or test step on it.
@@ -91,7 +122,7 @@ Not every finding goes through the decision model: the adjudicator may also repo
 
 - Renames and moves count as new functions for the ratchet.
 - If Biome cannot run, TypeScript complexity is skipped with a note in the summary; complexity covers Go and TypeScript only.
-- Reviews are label-triggered, not automatic; every push needs a new review.
+- Reviews are label- or comment-triggered, not automatic; every push needs a new review or approval.
 - Decision-model outage: during a review the run ends as "incomplete" (failure status); during triage the PR is not reviewed.
 
 ## Budgets

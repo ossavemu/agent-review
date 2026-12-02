@@ -35,7 +35,7 @@ kept, in memory, for idempotent retries. Extracted fields (`title`, `date`,
 | [`.github/agent-review/review-ignore`](.github/agent-review/review-ignore) | plain-data fixtures excluded from review |
 | [`.github/agent-review/languages.md`](.github/agent-review/languages.md) | canonical paths and idioms for investigators |
 | [`.github/agent-review/evals/`](.github/agent-review/evals/) | labelled cases: three violations and one clean change |
-| [`.github/workflows/agent-review.yml`](.github/workflows/agent-review.yml) | example review workflow (label or `@review`, hardened `pull_request_target`) |
+| [`.github/workflows/agent-review.yml`](.github/workflows/agent-review.yml) | example review workflow (label or `/agent-review`, hardened `pull_request_target`) |
 | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | example CI with the gate job before the aggregate `ok` job |
 
 These workflows live under `examples/`, so GitHub does not run them in this

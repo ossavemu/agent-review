@@ -1,7 +1,8 @@
 # EXAMPLE review workflow for pdf-insights. It lives under examples/, so GitHub
 # does not run it here; copy it to .github/workflows/ in the service repository.
 #
-# Trigger: the `agent-review` label, or an `@review` comment from a collaborator.
+# Trigger: the `agent-review` label, or a comment starting with `/agent-review`
+# from a collaborator (a slash word: `@review` would notify a real GitHub user).
 # Hardening (architecture.md, "Workflow hardening"):
 # - pull_request_target runs this file from the base repository, never from the PR;
 # - the PR head and base are checked out read-only, as data; nothing in them is
@@ -29,7 +30,7 @@ jobs:
     if: >-
       (github.event_name == 'pull_request_target' && github.event.label.name == 'agent-review') ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
-       contains(github.event.comment.body, '@review') &&
+       startsWith(github.event.comment.body, '/agent-review') &&
        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     timeout-minutes: 30
